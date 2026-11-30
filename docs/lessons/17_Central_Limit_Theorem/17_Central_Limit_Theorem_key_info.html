@@ -2,17 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.25">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>Key Info – Introduction to Probability</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -32,15 +38,14 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-9945c5c3bf24965647d4ea0e1a99ef83.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-ebccf0fbef503770ee9b85daf8f5af23.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -103,7 +108,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../instructors.html"> 
-<span class="menu-text">Instructor</span></a>
+<span class="menu-text">Instructors</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../homeworks.html"> 
@@ -112,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="../../quiz.html"> 
 <span class="menu-text">Quizzes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../project.html"> 
+<span class="menu-text">Project</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -129,10 +138,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#announcements" id="toc-announcements" class="nav-link active" data-scroll-target="#announcements">Announcements</a>
-  <ul class="collapse">
-  <li><a href="#internship-opportunity-in-biomedical-data-science" id="toc-internship-opportunity-in-biomedical-data-science" class="nav-link" data-scroll-target="#internship-opportunity-in-biomedical-data-science">Internship Opportunity in Biomedical Data Science</a></li>
-  </ul></li>
+  <li><a href="#announcements" id="toc-announcements" class="nav-link active" data-scroll-target="#announcements">Announcements</a></li>
   <li><a href="#key-dates" id="toc-key-dates" class="nav-link" data-scroll-target="#key-dates">Key Dates</a></li>
   </ul>
 </nav>
@@ -154,7 +160,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">November 21, 2025</p>
+      <p class="date-modified">November 30, 2026</p>
     </div>
   </div>
     
@@ -168,29 +174,20 @@ ul.task-list li input[type="checkbox"] {
 <section id="announcements" class="level2">
 <h2 class="anchored" data-anchor-id="announcements">Announcements</h2>
 <ul>
-<li>We will finish up the example from last class</li>
-<li>No class on 11/26 and 12/1</li>
-<li>Biostatistics tutoring starts today
-<ul>
-<li><a href="https://traccloud.go-redrock.com/ohsu">Schedule a meeting here</a></li>
-<li>Or email Charles directly</li>
-</ul></li>
+<li><a href="https://ohsu-psu-sph.org/graduate-scholarships/">Apply to Graduate Scholarships</a></li>
+<li>Quiz 3 opens this week!</li>
 </ul>
-<section id="internship-opportunity-in-biomedical-data-science" class="level3">
-<h3 class="anchored" data-anchor-id="internship-opportunity-in-biomedical-data-science">Internship Opportunity in Biomedical Data Science</h3>
-<p>The Division of Biostatistics in the Department of Preventive Medicine at the University of Tennessee Health Science Center in Memphis, Tennessee invites applications for paid internships in Biomedical Data Science.</p>
-<p>We expect to have at least two positions for the summer 2026. Interns will work with one or more of our faculty members on a statistical project of mutual interest. The work is expected to lead to a tangible research product, such as a software package or methodological paper. Interested individuals must have strong programming skills in at least one language (eg. R, Python, Julia, C/C++, SAS), possess basic data analysis skills, and have a willingness to learn biomedical science.</p>
-<p>Applicants should possess a relevant (e.g.&nbsp;statistics, mathematics, computer science) bachelor’s or master’s degree; undergraduate students must be rising juniors or seniors. Most internships are 20-40 hours per week for 10 weeks, but total hours are negotiable. Internships may be paid or for credit at the student’s home institution, depending on institutional policies, student and faculty mentor preference.</p>
-<p>More info: <a href="www.uthsc.edu/preventive-medicine/internships.php">www.uthsc.edu/preventive-medicine/internships.php</a></p>
-<p>Alumni info: <a href="www.uthsc.edu/preventive-medicine/internshipalumni.php">www.uthsc.edu/preventive-medicine/internshipalumni.php</a></p>
-</section>
 </section>
 <section id="key-dates" class="level2">
 <h2 class="anchored" data-anchor-id="key-dates">Key Dates</h2>
 <ul>
-<li>Quiz 3 opens 12/3</li>
-<li>I posted some info on it</li>
-<li>HW 8 due 12/7</li>
+<li>Homework 6 due 12/06</li>
+<li>Quiz 3 opens on 12/02 at 3pm
+<ul>
+<li>Closes 12/06 at 11pm</li>
+</ul></li>
+<li>Optional HW 7 due 12/10</li>
+<li>Final Project due 12/11</li>
 </ul>
 
 

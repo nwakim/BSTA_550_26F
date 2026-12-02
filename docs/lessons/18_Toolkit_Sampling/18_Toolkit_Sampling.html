@@ -683,13 +683,11 @@ Nicky Wakim
 </ul>
 <p><span class="math display">\[f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n f_X(x_i)\]</span></p>
 </section>
-<section id="from-the-joint-pdf-to-the-likelihood" class="slide level2">
-<h2>From the joint pdf to the likelihood</h2>
+<section id="probability-vs.-likelihood" class="slide level2">
+<h2>Probability vs.&nbsp;likelihood</h2>
 <ul>
 <li>Urgent care wait times are <span class="math inline">\(\text{Exponential}(\lambda)\)</span>, and we don’t know <span class="math inline">\(\lambda\)</span>. We observe <span class="math inline">\(n = 5\)</span> wait times (minutes): 4, 12, 7, 15, 9, so <span class="math inline">\(\sum x_i = 47\)</span></li>
 </ul>
-<div class="columns">
-<div class="column" style="width:49%;">
 <table class="caption-top">
 <colgroup>
 <col style="width: 23%">
@@ -730,9 +728,9 @@ Nicky Wakim
 <p><span class="math display">\[L(\lambda) = f_{X_1, \ldots, X_n}(x_1, \ldots, x_n; \lambda) = \prod_{i=1}^n f_X(x_i; \lambda)\]</span></p>
 </div>
 </div>
-</div><div class="column" style="width:2%;">
-
-</div><div class="column" style="width:49%;">
+</section>
+<section id="the-likelihood-for-our-wait-times" class="slide level2">
+<h2>The likelihood for our wait times</h2>
 <p>For our wait times:</p>
 <p><span class="math display">\[L(\lambda) = \prod_{i=1}^5 \lambda e^{-\lambda x_i} = \lambda^5 e^{-\lambda \sum x_i} = \lambda^5 e^{-47\lambda}\]</span></p>
 <table class="caption-top">
@@ -765,31 +763,28 @@ Nicky Wakim
 <li><p><span class="math inline">\(L(0.1) / L(0.3) \approx 50\)</span>: our data are about <strong>50 times more likely</strong> if <span class="math inline">\(\lambda = 0.1\)</span> than if <span class="math inline">\(\lambda = 0.3\)</span>. A mean wait of 3.3 minutes doesn’t fit wait times of 4 to 15 minutes!</p></li>
 <li><p>We <strong>compare</strong> likelihood values. <span class="math inline">\(L(\lambda)\)</span> is <strong>not</strong> a pdf for <span class="math inline">\(\lambda\)</span> (it doesn’t integrate to 1)</p></li>
 </ul>
-</div></div>
 </section>
-<section id="maximizing-the-likelihood" class="slide level2 smaller">
+<section id="maximizing-the-likelihood" class="slide level2">
 <h2>Maximizing the likelihood</h2>
 <ul>
 <li>A natural estimate of <span class="math inline">\(\lambda\)</span>: the value that makes our data <strong>most likely</strong>, the <span style="color:#E25D3B;"><strong>maximum likelihood estimate</strong></span> (MLE)</li>
 </ul>
 <div class="columns">
-<div class="column" style="width:49%;">
+<div class="column" style="width:56%;">
 <ul>
 <li>Maximize the <strong>log</strong> of <span class="math inline">\(L(\lambda)\)</span>: logs turn products into sums, and since <span class="math inline">\(\ln\)</span> is increasing, <span class="math inline">\(\ln L(\lambda)\)</span> peaks at the same <span class="math inline">\(\lambda\)</span> as <span class="math inline">\(L(\lambda)\)</span></li>
 </ul>
 <p><span class="math display">\[\ln L(\lambda) = 5 \ln \lambda - 47 \lambda\]</span></p>
 <ul>
-<li>Set the derivative to 0 (Lesson 6):</li>
+<li>Set the derivative to 0 (Lesson 6). It’s a maximum, since the second derivative is <span class="math inline">\(-5/\lambda^2 &lt; 0\)</span>:</li>
 </ul>
-<p><span class="math display">\[\dfrac{d}{d\lambda} \ln L(\lambda) = \dfrac{5}{\lambda} - 47 = 0 \quad \Rightarrow \quad \hat{\lambda} = \dfrac{5}{47} \approx 0.106\]</span></p>
+<p><span class="math display">\[\dfrac{d}{d\lambda} \ln L(\lambda) = \dfrac{5}{\lambda} - 47 = 0 \quad \Rightarrow \quad \widehat{\lambda} = \dfrac{5}{47} \approx 0.106\]</span></p>
 <ul>
-<li><p>It’s a maximum: the second derivative is <span class="math inline">\(-5/\lambda^2 &lt; 0\)</span></p></li>
-<li><p>With <span class="math inline">\(n\)</span> wait times, the same steps give <span class="math inline">\(\hat{\lambda} = \dfrac{n}{\sum x_i} = \dfrac{1}{\bar{x}}\)</span>: one over the average wait</p></li>
-<li><p>BSTA 551 uses this recipe for many models (Lesson 4: maximum likelihood estimation)</p></li>
+<li>With <span class="math inline">\(n\)</span> wait times, the same steps give <span class="math inline">\(\widehat{\lambda} = \dfrac{n}{\sum x_i} = \dfrac{1}{\overline{x}}\)</span>: one over the average wait</li>
 </ul>
 </div><div class="column" style="width:2%;">
 
-</div><div class="column" style="width:49%;">
+</div><div class="column" style="width:42%;">
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -815,17 +810,19 @@ Nicky Wakim
 </div>
 </div>
 </div>
+<ul>
+<li>BSTA 551 uses this recipe for many models (Lesson 4: maximum likelihood estimation)</li>
+</ul>
 </div></div>
 </section>
-<section id="mean-and-variance-of-the-sample-mean" class="slide level2 smaller">
+<section id="mean-and-variance-of-the-sample-mean" class="slide level2">
 <h2>Mean and variance of the sample mean</h2>
 <div class="theorem">
 <div class="thm-title">
 <p>Theorem: Mean and variance of <span class="math inline">\(\overline{X}\)</span></p>
 </div>
 <div class="thm-cont">
-<p>If <span class="math inline">\(X_1, \ldots, X_n\)</span> is a random sample from a population with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>, then</p>
-<p><span class="math display">\[\text{E}(\overline{X}) = \mu \qquad \text{and} \qquad \text{Var}(\overline{X}) = \dfrac{\sigma^2}{n}\]</span></p>
+<p>If <span class="math inline">\(X_1, \ldots, X_n\)</span> is a random sample from a population with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>, then <span class="math inline">\(\ \text{E}(\overline{X}) = \mu \ \)</span> and <span class="math inline">\(\ \text{Var}(\overline{X}) = \dfrac{\sigma^2}{n}\)</span></p>
 </div>
 </div>
 <div class="columns">
@@ -852,30 +849,30 @@ Nicky Wakim
 </div></div>
 <ul>
 <li><p><span class="math inline">\(\overline{X}\)</span> is right on target (<span class="math inline">\(\mu\)</span>) on average, and its spread <strong>shrinks</strong> as <span class="math inline">\(n\)</span> grows</p></li>
-<li><p>Special case: for <span class="math inline">\(X_i \sim \text{Bernoulli}(p)\)</span>, the sample proportion <span class="math inline">\(\hat{p} = \overline{X}\)</span> has <span class="math inline">\(\text{E}(\hat{p}) = p\)</span> and <span class="math inline">\(\text{Var}(\hat{p}) = \dfrac{p(1-p)}{n}\)</span></p></li>
+<li><p>Special case: for <span class="math inline">\(X_i \sim \text{Bernoulli}(p)\)</span>, the sample proportion <span class="math inline">\(\widehat{p} = \overline{X}\)</span> has <span class="math inline">\(\text{E}(\widehat{p}) = p\)</span> and <span class="math inline">\(\text{Var}(\widehat{p}) = \dfrac{p(1-p)}{n}\)</span></p></li>
 </ul>
 </section>
-<section id="estimating-the-upper-limit-of-a-uniform" class="slide level2 smaller">
+<section id="estimating-the-upper-limit-of-a-uniform" class="slide level2">
 <h2>Estimating the upper limit of a Uniform</h2>
 <div class="example">
 <div class="ex-title">
 <p>Example 4</p>
 </div>
 <div class="ex-cont">
-<p>After a lab draw, the clinic promises to call with results some time in the next <span class="math inline">\(\theta\)</span> minutes, with every time equally likely. The clinic doesn’t say what <span class="math inline">\(\theta\)</span> is. Let <span class="math inline">\(X_1, \ldots, X_n \overset{iid}{\sim} \text{Uniform}(0, \theta)\)</span> be the call-back times for <span class="math inline">\(n\)</span> patients. Find the mean and variance of <span class="math inline">\(\hat{\theta}_1 = 2\overline{X}\)</span>.</p>
+<p>After a lab draw, the clinic promises to call with results some time in the next <span class="math inline">\(\theta\)</span> minutes, with every time equally likely. The clinic doesn’t say what <span class="math inline">\(\theta\)</span> is. Let <span class="math inline">\(X_1, \ldots, X_n \overset{iid}{\sim} \text{Uniform}(0, \theta)\)</span> be the call-back times for <span class="math inline">\(n\)</span> patients. Find the mean and variance of <span class="math inline">\(\widehat{\theta}_1 = 2\overline{X}\)</span>.</p>
 </div>
 </div>
 <ul>
-<li><p><strong>Tool 2:</strong> <span class="math inline">\(\text{E}(X_i) = \dfrac{\theta}{2}\)</span> and <span class="math inline">\(\text{Var}(X_i) = \dfrac{\theta^2}{12}\)</span></p></li>
-<li><p><strong>Tool 1:</strong></p></li>
+<li><strong>Tool 2:</strong> <span class="math inline">\(\text{E}(X_i) = \dfrac{\theta}{2}\)</span> and <span class="math inline">\(\text{Var}(X_i) = \dfrac{\theta^2}{12}\)</span>, so by <strong>Tool 1</strong>:</li>
 </ul>
 <p><span class="math display">\[\text{E}(2\overline{X}) = \text{E}\left(2 \cdot \dfrac{1}{n}\sum_{i=1}^n X_i\right) = \dfrac{2}{n}\sum_{i=1}^n \text{E}(X_i) = \dfrac{2}{n} \cdot n \cdot \dfrac{\theta}{2} = \theta\]</span></p>
 <p><span class="math display">\[\text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}\]</span></p>
+<!-- @claude: can you draw out the variance calc? -->
 <ul>
-<li>In BSTA 551, an estimator with <span class="math inline">\(\text{E}(\hat{\theta}) = \theta\)</span> is called <strong>unbiased</strong></li>
+<li>In BSTA 551, an estimator with <span class="math inline">\(\text{E}(\widehat{\theta}) = \theta\)</span> is called <strong>unbiased</strong></li>
 </ul>
 </section>
-<section id="not-every-statistic-is-a-sum-the-sample-maximum" class="slide level2 smaller">
+<section id="not-every-statistic-is-a-sum-the-sample-maximum" class="slide level2">
 <h2>Not every statistic is a sum: the sample maximum</h2>
 <ul>
 <li>Another natural guess for <span class="math inline">\(\theta\)</span>: the <strong>largest</strong> call-back time we saw, <span class="math inline">\(X_{\max}\)</span>. It’s not a sum, so we need its <strong>CDF</strong></li>
@@ -889,49 +886,64 @@ Nicky Wakim
 <p><span class="math display">\[F_{X_{\max}}(x) = P(X_{\max} \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) \overset{\text{indep.}}{=} \prod_{i=1}^n P(X_i \leq x) = \big[F_X(x)\big]^n\]</span></p>
 </div>
 </div>
-<div class="columns">
-<div class="column" style="width:49%;">
 <p>For <span class="math inline">\(\text{Uniform}(0, \theta)\)</span>: <span class="math inline">\(F_X(x) = \dfrac{x}{\theta}\)</span>, so</p>
 <p><span class="math display">\[F_{X_{\max}}(x) = \left(\dfrac{x}{\theta}\right)^n \quad \Rightarrow \quad f_{X_{\max}}(x) = \dfrac{n x^{n-1}}{\theta^n}\]</span></p>
 <p>for <span class="math inline">\(0 \leq x \leq \theta\)</span> (pdf = derivative of the CDF)</p>
-</div><div class="column" style="width:2%;">
-
-</div><div class="column" style="width:49%;">
-<p><span class="math display">\[\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx = \dfrac{n}{\theta^n} \cdot \dfrac{\theta^{n+1}}{n+1} = \dfrac{n}{n+1}\theta\]</span></p>
-<ul>
-<li>Always a bit <strong>below</strong> <span class="math inline">\(\theta\)</span>. Fix: <span class="math inline">\(\hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}\)</span> has <span class="math inline">\(\text{E}(\hat{\theta}_2) = \theta\)</span></li>
-</ul>
-</div></div>
 <ul>
 <li>Same idea for the minimum: <span class="math inline">\(P(X_{\min} &gt; x) = \big[1 - F_X(x)\big]^n\)</span>, like the minimum of exponentials in Lesson 13</li>
 </ul>
 </section>
-<section id="how-do-we-pick-a-good-estimator" class="slide level2 smaller">
+<section id="expected-value-of-the-sample-maximum" class="slide level2">
+<h2>Expected value of the sample maximum</h2>
+<ul>
+<li>From the pdf of <span class="math inline">\(X_{\max}\)</span> for <span class="math inline">\(\text{Uniform}(0, \theta)\)</span> and the definition of expected value (Tool 1):</li>
+</ul>
+<p><span class="math display">\[\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx = \dfrac{n}{\theta^n} \cdot \dfrac{\theta^{n+1}}{n+1} = \dfrac{n}{n+1}\theta\]</span></p>
+<ul>
+<li>Always a bit <strong>below</strong> <span class="math inline">\(\theta\)</span>.</li>
+</ul>
+<p>Fix: <span class="math inline">\(\widehat{\theta}_2 = \dfrac{n+1}{n} X_{\max}\)</span> has <span class="math inline">\(\text{E}(\widehat{\theta}_2) = \theta\)</span></p>
+</section>
+<section id="how-do-we-pick-a-good-estimator" class="slide level2">
 <h2>How do we pick a good estimator?</h2>
 <ul>
-<li>For the call-back times in Example 4, we now have <strong>two</strong> estimators of <span class="math inline">\(\theta\)</span>: <span class="math inline">\(\quad \hat{\theta}_1 = 2\overline{X} \quad\)</span> and <span class="math inline">\(\quad \hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}\)</span></li>
+<li>For the call-back times in Example 4, we have <strong>two</strong> estimators of <span class="math inline">\(\theta\)</span>: <span class="math inline">\(\ \widehat{\theta}_1 = 2\overline{X}\ \)</span> and <span class="math inline">\(\ \widehat{\theta}_2 = \frac{n+1}{n} X_{\max}\)</span></li>
 </ul>
 <div class="columns">
-<div class="column" style="width:49%;">
+<div class="column" style="width:38%;">
 <p><strong>Step 1: Is it right on average?</strong></p>
 <ul>
-<li>An estimator is <span style="color:#E25D3B;"><strong>unbiased</strong></span> if <span class="math inline">\(\text{E}(\hat{\theta}) = \theta\)</span></li>
-<li>Both pass: <span class="math inline">\(\text{E}(\hat{\theta}_1) = \theta\)</span> and <span class="math inline">\(\text{E}(\hat{\theta}_2) = \theta\)</span></li>
-<li>So unbiasedness alone can’t choose between them</li>
-</ul>
-<p><strong>Step 2: Among unbiased estimators, which varies less?</strong></p>
-<ul>
-<li>Smaller variance means the estimate from <strong>our one sample</strong> is likely to be closer to <span class="math inline">\(\theta\)</span></li>
-</ul>
-<p><span class="math display">\[\text{Var}(\hat{\theta}_1) = \dfrac{\theta^2}{3n} \qquad \text{Var}(\hat{\theta}_2) = \dfrac{\theta^2}{n(n+2)}\]</span></p>
-<p>(<span class="math inline">\(\text{Var}(\hat{\theta}_2)\)</span> uses the same steps as <span class="math inline">\(\text{E}(X_{\max})\)</span>, with <span class="math inline">\(x^2\)</span>)</p>
-<ul>
-<li><p>For <span class="math inline">\(n = 5\)</span> and <span class="math inline">\(\theta = 60\)</span>: <span class="math inline">\(240\)</span> vs.&nbsp;<span class="math inline">\(102.9\)</span>. Since <span class="math inline">\(n + 2 &gt; 3\)</span> for <span class="math inline">\(n &gt; 1\)</span>, <span class="math inline">\(\hat{\theta}_2\)</span> wins for <strong>every</strong> sample size above 1</p></li>
+<li><p>An estimator is <span style="color:#E25D3B;"><strong>unbiased</strong></span> if <span class="math inline">\(\text{E}(\widehat{\theta}) = \theta\)</span></p></li>
+<li><p>Both pass: <span class="math inline">\(\text{E}(\widehat{\theta}_1) = \theta\)</span> and <span class="math inline">\(\text{E}(\widehat{\theta}_2) = \theta\)</span></p></li>
+<li><p>So unbiasedness alone can’t choose between them</p></li>
 <li><p>BSTA 551: the unbiased estimator with the smallest variance is the <strong>minimum variance unbiased estimator</strong>. And if we allow a little bias, we compare <strong>mean squared error</strong></p></li>
 </ul>
 </div><div class="column" style="width:2%;">
 
-</div><div class="column" style="width:49%;">
+</div><div class="column" style="width:60%;">
+<p><strong>Step 2: Among unbiased estimators, which varies less?</strong></p>
+<ul>
+<li>Smaller variance means the estimate from <strong>our one sample</strong> is likely to be closer to <span class="math inline">\(\theta\)</span></li>
+</ul>
+<p><span class="math display">\[\text{Var}(\widehat{\theta}_1) = \dfrac{\theta^2}{3n} \qquad \text{Var}(\widehat{\theta}_2) = \dfrac{\theta^2}{n(n+2)}\]</span></p>
+<p>(<span class="math inline">\(\text{Var}(\widehat{\theta}_2)\)</span> uses the same steps as <span class="math inline">\(\text{E}(X_{\max})\)</span>, with <span class="math inline">\(x^2\)</span>)</p>
+<ul>
+<li>For <span class="math inline">\(n = 5\)</span> and <span class="math inline">\(\theta = 60\)</span>:
+<ul>
+<li><span class="math inline">\(\text{Var}(\widehat{\theta}_1) = 240\)</span> vs.&nbsp;<span class="math inline">\(\text{Var}(\widehat{\theta}_2) = 102.9\)</span><br>
+</li>
+<li>Since <span class="math inline">\(n + 2 &gt; 3\)</span> for <span class="math inline">\(n &gt; 1\)</span>, <span class="math inline">\(\widehat{\theta}_2\)</span> wins for <strong>every</strong> sample size above 1</li>
+</ul></li>
+</ul>
+</div></div>
+</section>
+<section id="checking-with-a-simulation" class="slide level2">
+<h2>Checking with a simulation</h2>
+<ul>
+<li>10,000 simulated samples of <span class="math inline">\(n = 5\)</span> call-back times with <span class="math inline">\(\theta = 60\)</span>, and both estimators computed from each sample</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:52%;">
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -971,25 +983,40 @@ Nicky Wakim
 </div>
 </div>
 </div>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:46%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-3"><pre class="sourceCode numberSource r code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode r"><span id="annotated-cell-3-1"><a href="#annotated-cell-3-1" aria-label="1"></a>unif_stats <span class="sc">|&gt;</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1">1</button><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(theta_hat_1, theta_hat_2),</span>
-<span id="annotated-cell-3-3"><a href="#annotated-cell-3-3" aria-label="3"></a>                   <span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">var =</span> var)))</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="annotated-cell-3-2"><a href="#annotated-cell-3-2" aria-label="2"></a>  <span class="fu">summarise</span>(</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1">1</button><span id="annotated-cell-3-3" class="code-annotation-target"><a href="#annotated-cell-3-3" aria-label="3"></a>    <span class="at">mean_1 =</span> <span class="fu">mean</span>(theta_hat_1),</span>
+<span id="annotated-cell-3-4"><a href="#annotated-cell-3-4" aria-label="4"></a>    <span class="at">var_1 =</span> <span class="fu">var</span>(theta_hat_1),</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2">2</button><span id="annotated-cell-3-5" class="code-annotation-target"><a href="#annotated-cell-3-5" aria-label="5"></a>    <span class="at">mean_2 =</span> <span class="fu">mean</span>(theta_hat_2),</span>
+<span id="annotated-cell-3-6"><a href="#annotated-cell-3-6" aria-label="6"></a>    <span class="at">var_2 =</span> <span class="fu">var</span>(theta_hat_2)</span>
+<span id="annotated-cell-3-7"><a href="#annotated-cell-3-7" aria-label="7"></a>  )</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="1">Mean and variance of each estimator across the 10,000 simulated samples. Compare with <span class="math inline">\(\theta = 60\)</span>, <span class="math inline">\(240\)</span>, and <span class="math inline">\(102.9\)</span>.</span>
+<span data-code-cell="annotated-cell-3" data-code-lines="3" data-code-annotation="1"><span class="math inline">\(\widehat{\theta}_1 = 2\overline{X}\)</span> across the 10,000 samples. Compare with <span class="math inline">\(\theta = 60\)</span> and <span class="math inline">\(\text{Var}(\widehat{\theta}_1) = 240\)</span>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="5" data-code-annotation="2"><span class="math inline">\(\widehat{\theta}_2 = \frac{n+1}{n}X_{\max}\)</span>. Compare with <span class="math inline">\(\theta = 60\)</span> and <span class="math inline">\(\text{Var}(\widehat{\theta}_2) = 102.9\)</span>.</span>
 </dd>
 </dl>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 4
-  theta_hat_1_mean theta_hat_1_var theta_hat_2_mean theta_hat_2_var
-             &lt;dbl&gt;           &lt;dbl&gt;            &lt;dbl&gt;           &lt;dbl&gt;
-1             60.1            237.             60.1            102.</code></pre>
+  mean_1 var_1 mean_2 var_2
+   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1   60.1  237.   60.1  102.</code></pre>
 </div>
 </div>
+<ul>
+<li><p>Both are centered at <span class="math inline">\(\theta = 60\)</span> (unbiased)</p></li>
+<li><p><span class="math inline">\(\widehat{\theta}_2\)</span> is packed much more tightly around 60: <strong>less than half</strong> the variance of <span class="math inline">\(\widehat{\theta}_1\)</span></p></li>
+</ul>
 </div></div>
 </section></section>
 <section>
@@ -1008,10 +1035,11 @@ Nicky Wakim
 </ol>
 </div>
 </section>
-<section id="sums-of-independent-normal-rvs-are-normal" class="slide level2 smaller">
+<section id="sums-of-independent-normal-rvs-are-normal" class="slide level2">
 <h2>Sums of independent normal RVs are normal</h2>
 <ul>
-<li>Lesson 17 (CLT): for <strong>large</strong> <span class="math inline">\(n\)</span>, <span class="math inline">\(\overline{X}\)</span> is <strong>approximately</strong> normal, whatever the population. If the population is <strong>normal</strong>, we can do better:</li>
+<li><p>Lesson 17 (CLT): for <strong>large</strong> <span class="math inline">\(n\)</span>, <span class="math inline">\(\overline{X}\)</span> is <strong>approximately</strong> normal, whatever the population</p></li>
+<li><p>If the population is <strong>normal</strong>, we can do better:</p></li>
 </ul>
 <div class="theorem">
 <div class="thm-title">
@@ -1025,6 +1053,9 @@ Nicky Wakim
 <ul>
 <li>Mean and variance: <strong>Tool 1</strong>. The new part: the <strong>shape stays normal</strong> (like “sums of independent Poissons are Poisson”)</li>
 </ul>
+</section>
+<section id="two-results-well-use-over-and-over" class="slide level2">
+<h2>Two results we’ll use over and over</h2>
 <div class="columns">
 <div class="column" style="width:49%;">
 <div class="proposition">
@@ -1048,25 +1079,28 @@ Nicky Wakim
 </div>
 </div></div>
 </section>
-<section id="the-sample-variance-unbiased-and-connected-to-chi-squared" class="slide level2 smaller">
-<h2>The sample variance: unbiased, and connected to chi-squared</h2>
-<div class="columns">
-<div class="column" style="width:49%;">
+<section id="the-sample-variance-is-unbiased-for-sigma2" class="slide level2">
+<h2>The sample variance is unbiased for <span class="math inline">\(\sigma^2\)</span></h2>
 <div class="proof1">
 <div class="proof-title">
 <p><span class="math inline">\(\text{E}(S^2) = \sigma^2\)</span> (Tool 1: the variance shortcut)</p>
 </div>
 <div class="proof-cont">
-<p>Expand: <span class="math inline">\(\displaystyle\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n X_i^2 - n\overline{X}^2\)</span></p>
+<p>Expand: <span class="math inline">\(S^2 = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n X_i^2 - n\overline{X}^2\)</span></p>
 <p>Rearrange the shortcut, <span class="math inline">\(\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2\)</span>:</p>
 <p><span class="math display">\[\text{E}(X_i^2) = \sigma^2 + \mu^2 \qquad \text{E}(\overline{X}^2) = \dfrac{\sigma^2}{n} + \mu^2\]</span></p>
-<p><span class="math display">\[\text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2\]</span></p>
-<p>Divide by <span class="math inline">\(n - 1\)</span>: <span class="math inline">\(\text{E}(S^2) = \sigma^2\)</span> <span class="math inline">\(\checkmark\)</span>. That’s why we divide by <span class="math inline">\(n - 1\)</span>!</p>
+<p><span class="math display">\[\text{E}\left( S^2 \right) = \text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2\]</span></p>
+<p>Divide by <span class="math inline">\(n - 1\)</span>: <span class="math inline">\(\text{E}\left(\dfrac{S^2}{n-1} \right) = \sigma^2\)</span> <span class="math inline">\(\checkmark\)</span>.</p>
+<ul>
+<li>That’s why we divide by <span class="math inline">\(n - 1\)</span>!</li>
+</ul>
 </div>
 </div>
-</div><div class="column" style="width:2%;">
-
-</div><div class="column" style="width:49%;">
+</section>
+<section id="the-sample-variance-and-the-chi-squared-distribution" class="slide level2">
+<h2>The sample variance and the chi-squared distribution</h2>
+<div class="columns">
+<div class="column" style="width:49%;">
 <div class="fact">
 <div class="fact-title">
 <p>Fact (proof in BSTA 551)</p>
@@ -1078,6 +1112,9 @@ Nicky Wakim
 <ul>
 <li>Lesson 13: <span class="math inline">\(\chi^2_{(n)}\)</span> is a sum of <span class="math inline">\(n\)</span> squared standard normals. Replacing <span class="math inline">\(\mu\)</span> with <span class="math inline">\(\overline{X}\)</span> costs one degree of freedom</li>
 </ul>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:49%;">
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1165,10 +1202,10 @@ Nicky Wakim
 </ul>
 </div></div>
 </section>
-<section id="the-law-of-large-numbers-vs.-the-clt" class="slide level2 smaller">
+<section id="the-law-of-large-numbers-vs.-the-clt" class="slide level2">
 <h2>The Law of Large Numbers vs.&nbsp;the CLT</h2>
 <div class="columns">
-<div class="column" style="width:49%;">
+<div class="column" style="width:60%;">
 <div class="theorem">
 <div class="thm-title">
 <p>Law of Large Numbers (informal)</p>
@@ -1181,12 +1218,11 @@ Nicky Wakim
 <li><p>Lesson 10: the running average of die rolls settled at <span class="math inline">\(\text{E}(X)\)</span>. That was the LLN!</p></li>
 <li><p>Why: <span class="math inline">\(\text{E}(\overline{X}_n) = \mu\)</span> and <span class="math inline">\(\text{Var}(\overline{X}_n) = \sigma^2/n \to 0\)</span></p></li>
 <li><p><strong>LLN:</strong> <span class="math inline">\(\overline{X}\)</span> <strong>collapses</strong> onto <span class="math inline">\(\mu\)</span> (where it ends up)</p></li>
-<li><p><strong>CLT:</strong> standardize <span class="math inline">\(\frac{\overline{X} - \mu}{\sigma/\sqrt{n}}\)</span> and the <strong>shape</strong> is Normal (how it varies around <span class="math inline">\(\mu\)</span>)</p></li>
-<li><p>In BSTA 551: an estimator that closes in on the parameter is <strong>consistent</strong> (LLN); the CLT gives large-sample confidence intervals and tests</p></li>
+<li><p><strong>CLT:</strong> standardize <span class="math inline">\((\overline{X} - \mu)/(\sigma/\sqrt{n})\)</span> and the <strong>shape</strong> is Normal (how it varies around <span class="math inline">\(\mu\)</span>)</p></li>
 </ul>
 </div><div class="column" style="width:2%;">
 
-</div><div class="column" style="width:49%;">
+</div><div class="column" style="width:38%;">
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1220,6 +1256,9 @@ Nicky Wakim
 </div>
 </div>
 </div>
+<ul>
+<li>In BSTA 551: an estimator that closes in on the parameter is <strong>consistent</strong> (LLN); the CLT gives large-sample confidence intervals and tests</li>
+</ul>
 </div></div>
 </section>
 <section id="summary-of-sampling-distributions" class="slide level2">
@@ -1257,11 +1296,11 @@ Nicky Wakim
 <td><strong>exactly</strong> <span class="math inline">\(\text{Normal}\left(\mu, \frac{\sigma^2}{n}\right)\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(\hat{p}\)</span></td>
+<td><span class="math inline">\(\widehat{p}\)</span></td>
 <td><span class="math inline">\(\text{Bernoulli}(p)\)</span></td>
 <td><span class="math inline">\(p\)</span></td>
 <td><span class="math inline">\(\dfrac{p(1-p)}{n}\)</span></td>
-<td><span class="math inline">\(n\hat{p} \sim \text{Binomial}(n, p)\)</span></td>
+<td><span class="math inline">\(n\widehat{p} \sim \text{Binomial}(n, p)\)</span></td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(S^2\)</span></td>

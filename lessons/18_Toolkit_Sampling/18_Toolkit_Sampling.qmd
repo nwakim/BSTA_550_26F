@@ -426,7 +426,7 @@ $$\text{Var}(\overline{X}) = \dfrac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \dfrac
 
 -   Special case: for $X_i \sim \text{Bernoulli}(p)$, the sample proportion $\hat{p} = \overline{X}$ has $\text{E}(\hat{p}) = p$ and $\text{Var}(\hat{p}) = \dfrac{p(1-p)}{n}$
 
-## Estimating the upper limit of a Uniform
+## Estimating the upper limit of a Uniform {.smaller}
 
 ::::: example
 ::: ex-title
@@ -442,7 +442,9 @@ After a lab draw, the clinic promises to call with results some time in the next
 
 -   **Tool 1:**
 
-$$\text{E}(2\overline{X}) = 2 \cdot \dfrac{\theta}{2} = \theta \qquad \qquad \text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}$$
+$$\text{E}(2\overline{X}) = \text{E}\left(2 \cdot \dfrac{1}{n}\sum_{i=1}^n X_i\right) = \dfrac{2}{n}\sum_{i=1}^n \text{E}(X_i) = \dfrac{2}{n} \cdot n \cdot \dfrac{\theta}{2} = \theta$$
+
+$$\text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}$$
 
 -   In BSTA 551, an estimator with $\text{E}(\hat{\theta}) = \theta$ is called **unbiased**
 

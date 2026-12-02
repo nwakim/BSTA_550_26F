@@ -110,14 +110,19 @@ Variance (Lesson 11)
 :::
 :::
 
--   Expected values of sums **never** need independence. Variances of sums **do**
+ 
+
+-   Expected values of sums **never** need independence. Variances of sums above **do**
+    - However, if not independent, we can use covariance!
+
+ 
 
 -   Constants: adding $b$ shifts the mean but not the spread; multiplying by $a$ multiplies the variance by $a^2$
 
 ## Tool 2: Named discrete distributions (Lesson 12) {.smaller}
 
 | Distribution | $X$ counts... | pmf $p_X(x)$ | $\text{E}(X)$ | $\text{Var}(X)$ | R |
-|---|---|---|---|---|---|
+|---|---|--------|--|---|---|
 | $\text{Bernoulli}(p)$ | 1 success or 0 failure in one trial | $p^x(1-p)^{1-x}$, $\ x = 0, 1$ | $p$ | $p(1-p)$ | `*binom(size = 1)` |
 | $\text{Binomial}(n, p)$ | successes in $n$ trials | ${n \choose x}p^x(1-p)^{n-x}$, $\ x = 0, \ldots, n$ | $np$ | $np(1-p)$ | `*binom()` |
 | $\text{Geometric}(p)$ | trials until the 1st success | $(1-p)^{x-1}p$, $\ x = 1, 2, \ldots$ | $\dfrac{1}{p}$ | $\dfrac{1-p}{p^2}$ | `*geom()`$^*$ |
@@ -130,32 +135,29 @@ $^*$ R's `*geom()` and `*nbinom()` count the **failures** before the success, no
 ## Tool 2: Named continuous distributions (Lesson 13) {.smaller}
 
 | Distribution | $X$ measures... | pdf $f_X(x)$ | $\text{E}(X)$ | $\text{Var}(X)$ | R |
-|---|---|---|---|---|---|
+|---|-----|-----|--|---|----|
 | $\text{Uniform}(a, b)$ | a value equally likely anywhere in $[a, b]$ | $\dfrac{1}{b-a}$, $\ a \leq x \leq b$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ | `*unif()` |
 | $\text{Exponential}(\lambda)$ | waiting time until the 1st event | $\lambda e^{-\lambda x}$, $\ x > 0$ | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ | `*exp(rate = )` |
 | $\text{Gamma}(r, \lambda)$ | waiting time until the $r^{th}$ event | $\dfrac{\lambda^r}{\Gamma(r)}x^{r-1}e^{-\lambda x}$, $\ x > 0$ | $\dfrac{r}{\lambda}$ | $\dfrac{r}{\lambda^2}$ | `*gamma(shape = , rate = )` |
 | $\text{Normal}(\mu, \sigma^2)$ | a value that is symmetric and bell-shaped around $\mu$ | $\dfrac{1}{\sqrt{2\pi\sigma^2}}e^{-(x-\mu)^2/(2\sigma^2)}$ | $\mu$ | $\sigma^2$ | `*norm(sd = )` |
 
+ 
+
 -   Gamma is also written $\text{Gamma}(\alpha, \beta)$ with shape $\alpha = r$ and **scale** $\beta = 1/\lambda$. BSTA 551's textbook uses this version, so check which one you're looking at!
+
+ 
 
 -   Normal: R wants the standard deviation $\sigma$, **not** the variance $\sigma^2$
 
 ## The four R functions, and where you'll see them next
 
 | Function | Gives | Example | In BSTA 551 |
-|---|---|---|---|
+|---|----|-----|-----|
 | `d*()` | pmf $p_X(x)$ or pdf $f_X(x)$ | `dpois(3, lambda = 2)` | The **likelihood**: the pmf/pdf evaluated at the data |
 | `p*()` | CDF $F_X(x) = P(X \leq x)$ | `pnorm(1.96)` | **p-values**: tail probabilities of a test statistic |
 | `q*()` | inverse CDF: the $x$ with $F_X(x) = p$ | `qnorm(0.975)` | **critical values** for confidence intervals and tests |
 | `r*()` | random draws | `rexp(10, rate = 1/10)` | **Simulation**, bootstrap, and checking methods |
 
-```{r}
-qnorm(0.975) # <1>
-1 - pnorm(1.96) # <2>
-```
-
-1.  The value with 97.5% of the standard normal below it. You'll see $1.96$ in every 95% confidence interval in BSTA 551.
-2.  The probability **above** 1.96, a tail probability like a p-value.
 
 ## How the distributions are related
 
@@ -217,7 +219,7 @@ $\quad$ which means $f_{X|Y}(x|y) = f_X(x)$
 -   The recipe from Lesson 14: [**simulate, transform, summarize**]{style="color:#E25D3B;"}
 
 | To find... | Math | Simulate | Then summarize with... |
-|---|---|---|---|
+|---|----|----|----|
 | A probability | $P(X \leq c)$ | `x = r*()` | `mean(x <= c)` |
 | A pmf | $P(X = x)$ for each $x$ | `x = r*()` | `count(x)`, then divide by the total |
 | An expected value | $\text{E}(X)$ or $\text{E}[g(X)]$ | `x = r*()`, then `mutate(g_x = g(x))` | `mean(x)` or `mean(g_x)` |
@@ -289,14 +291,14 @@ A [**statistic**]{style="color:#E25D3B;"} is any function of $X_1, \ldots, X_n$ 
 
 $$f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n f_X(x_i)$$
 
-## From the joint pdf to the likelihood {.smaller}
+## From the joint pdf to the likelihood
 
 -   Urgent care wait times are $\text{Exponential}(\lambda)$, and we don't know $\lambda$. We observe $n = 5$ wait times (minutes): 4, 12, 7, 15, 9, so $\sum x_i = 47$
 
 ::: columns
 ::: {.column width="49%"}
 | | **Probability** (this quarter) | **Likelihood** (BSTA 551) |
-|---|---|---|
+|---|-----|-----|
 | Fixed | the parameter $\lambda$ | the data $x_1, \ldots, x_n$ |
 | Varies | the data | the parameter $\lambda$ |
 | Question | If $\lambda = 0.1$, how likely are different wait times? | We saw these wait times. Which $\lambda$ makes them most likely? |

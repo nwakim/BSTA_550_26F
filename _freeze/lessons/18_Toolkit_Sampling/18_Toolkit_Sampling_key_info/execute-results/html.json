@@ -1,0 +1,15 @@
+{
+  "hash": "ee0b27b4f9ceba3519ba4a2e54ec4731",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Key Info\"\ndate-modified: \"today\"\nformat:\n  html:\n    link-external-newwindow: true\neditor_options:\n  chunk_output_type: console\n---\n\n\n\n## Announcements\n\n- Quiz 3 opens today!\n- No class next week (finals week)\n- Today is our last lesson. Part 1 of the slides is a summary of the probability tools you'll use most in BSTA 551, so it's a good one to keep as a reference\n\n## Key Dates\n\n- Quiz 3 opens on 12/02 at 3pm\n  - Closes 12/06 at 11pm\n- Homework 6 due 12/06\n- Optional HW 7 due 12/10\n- Final Project due 12/11\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

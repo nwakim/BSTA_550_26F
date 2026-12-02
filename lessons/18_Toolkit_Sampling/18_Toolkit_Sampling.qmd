@@ -32,13 +32,13 @@ theme_set(theme_bw(base_size = 28))
 
 **Part 1: Your probability toolkit**
 
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
+1.  Recall the **expected value and variance rules** for functions and sums of RVs
 
-2.  Identify the **named distributions**, their means and variances, and how they are related
+2.  Recall the **named distributions**, their means and variances, and how they are related
 
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
+3.  Recall how **independence** and **conditioning** build joint and conditional distributions
 
-4.  Translate a probability question into a **simulation** in R
+4.  Recall how to translate a probability question into a **simulation** in R
 
 **Part 2: From probability to statistics**
 
@@ -50,27 +50,9 @@ theme_set(theme_bw(base_size = 28))
 
 ![](../img_slides/course_map.png){fig-align="center"}
 
-## Why this lesson?
+## Part 1: The four tools BSTA 551 leans on most
 
--   All quarter, we started with a **known** distribution and asked about probabilities
-
-    -   "Wait times are Exponential with rate $\lambda = 1/10$. What is $P(X > 15)$?"
-
-. . .
-
--   In statistics (BSTA 551), we flip the question: we **observe data** and want to learn about an **unknown** parameter
-
-    -   "Here are 5 wait times. What is a good guess for $\lambda$?"
-
-. . .
-
--   **Part 1** collects the tools from this quarter that BSTA 551 uses the most, in one place
-
--   **Part 2** puts the tools to work on the first big idea of statistics: the **sampling distribution**
-
-# Part 1: Your probability toolkit {background-color="#006a4e"}
-
-## The four tools BSTA 551 leans on most
+-   This quarter: start with a **known** distribution and find probabilities. BSTA 551: start with **data** and learn about an **unknown** parameter
 
 | Tool | Lessons | How BSTA 551 uses it |
 |------|---------|----------------------|
@@ -79,29 +61,9 @@ theme_set(theme_bw(base_size = 28))
 | Independence and conditioning | 4, 15, 16 | Likelihoods (joint pdf of a sample); conditioning on a statistic to improve an estimator |
 | Simulation | all quarter | Checking every result; bootstrap and permutation methods |
 
-. . .
+-   If you're comfortable with these four, you're ready for BSTA 551. **Part 2** puts them to work on the first big idea of statistics: the **sampling distribution**
 
--   If you're comfortable with these four, you're ready for BSTA 551
-
--   There are summary slides for each, followed by an example that previews BSTA 551
-
-# Learning Objectives
-
-::: lob
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
-:::
-
-2.  Identify the **named distributions**, their means and variances, and how they are related
-
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
-
-4.  Translate a probability question into a **simulation** in R
-
-5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
-
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
-
-## Tool 1: Expected value and variance rules
+## Tool 1: Expected value and variance rules {.smaller}
 
 ::: columns
 ::: {.column width="49%"}
@@ -148,145 +110,24 @@ Variance (Lesson 11)
 :::
 :::
 
-. . .
-
 -   Expected values of sums **never** need independence. Variances of sums **do**
 
 -   Constants: adding $b$ shifts the mean but not the spread; multiplying by $a$ multiplies the variance by $a^2$
 
-## Using the rules: how far off is a guess?
-
-::::: example
-::: ex-title
-Example 1
-:::
-
-::: ex-cont
-The number of daily visitors to an emergency room is $X \sim \text{Poisson}(50)$. A staffing plan is built around a guess of $c = 55$ visitors per day. Find the expected squared error, $\text{E}\big[(X - c)^2\big]$.
-:::
-:::::
-
-. . .
-
-::: columns
-::: {.column width="55%"}
-::::: proof1
-::: proof-title
-In general, for any RV $X$ with mean $\mu$ and any constant $c$:
-:::
-
-::: proof-cont
-Add and subtract $\mu$, expand, and use linearity:
-
-$$\begin{aligned}
-\text{E}\big[(X - c)^2\big] &= \text{E}\big[(X - \mu + \mu - c)^2\big] \\
-&= \text{E}\big[(X - \mu)^2\big] + 2(\mu - c)\,\text{E}(X - \mu) + (\mu - c)^2 \\
-&= \text{Var}(X) + (\mu - c)^2
-\end{aligned}$$
-
-since $\text{E}(X - \mu) = \text{E}(X) - \mu = 0$
-:::
-:::::
-:::
-
-::: {.column width="2%"}
-:::
-
-::: {.column width="43%"}
-. . .
-
-For the ER: $\text{Var}(X) = \lambda = 50$ and $\mu = 50$, so
-
-$$\text{E}\big[(X - 55)^2\big] = 50 + (50 - 55)^2 = 75$$
-
-. . .
-
--   The expected squared error = **spread** + (how far off the guess is)$^2$
-
--   In BSTA 551, this is **mean squared error = variance + bias$^2$**, one of the first results of the course
-:::
-:::
-
-## Using the rules: simulate it
-
-::::::: columns
-::::: {.column width="49%"}
-```{r}
-set.seed(1202) # <1>
-reps <- 10000 # <2>
-
-er_sims <- tibble(sim = 1:reps) |> # <3>
-  mutate(
-    x = rpois(n(), lambda = 50), # <4>
-    sq_error = (x - 55)^2 # <5>
-  )
-
-er_sims |>
-  summarise(
-    mean_x = mean(x), # <6>
-    var_x = var(x), # <7>
-    mean_sq_error = mean(sq_error) # <8>
-  )
-```
-
-1.  Makes the random draws the same every time we run the code.
-2.  The number of simulated days.
-3.  One row per simulated day.
-4.  One day's ER visitors for every row.
-5.  **Transform:** the squared error of the guess $c = 55$.
-6.  Compare with $\text{E}(X) = 50$.
-7.  Compare with $\text{Var}(X) = 50$.
-8.  Compare with $\text{E}\big[(X - 55)^2\big] = 75$.
-:::::
-
-::: {.column width="2%"}
-:::
-
-::::: {.column width="49%"}
--   Simulation turns every rule into a check:
-
-    -   $\text{E}(X)$ → `mean(x)`
-    -   $\text{Var}(X)$ → `var(x)`
-    -   $\text{E}[g(X)]$ → `mean(g(x))`
-
-. . .
-
--   Try another guess: what value of $c$ makes $\text{E}\big[(X - c)^2\big]$ as **small** as possible?
-
-. . .
-
--   $c = \mu$! Then the second term is 0 and the expected squared error is just $\text{Var}(X)$
-:::::
-:::::::
-
-# Learning Objectives
-
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
-
-::: lob
-2.  Identify the **named distributions**, their means and variances, and how they are related
-:::
-
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
-
-4.  Translate a probability question into a **simulation** in R
-
-5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
-
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
-
-## Tool 2: Named discrete distributions (Lesson 12)
+## Tool 2: Named discrete distributions (Lesson 12) {.smaller}
 
 | Distribution | $X$ counts... | pmf $p_X(x)$ | $\text{E}(X)$ | $\text{Var}(X)$ | R |
 |---|---|---|---|---|---|
-| $\text{Bernoulli}(p)$ | success (1) or failure (0) in one trial | $p^x(1-p)^{1-x}$, $\ x = 0, 1$ | $p$ | $p(1-p)$ | `*binom(size = 1)` |
-| $\text{Binomial}(n, p)$ | successes in $n$ independent trials | ${n \choose x}p^x(1-p)^{n-x}$, $\ x = 0, \ldots, n$ | $np$ | $np(1-p)$ | `*binom()` |
-| $\text{Geometric}(p)$ | trials until the 1st success | $(1-p)^{x-1}p$, $\ x = 1, 2, \ldots$ | $\dfrac{1}{p}$ | $\dfrac{1-p}{p^2}$ | `*geom()` (counts failures!) |
-| $\text{NegBin}(p, r)$ | trials until the $r^{th}$ success | ${x-1 \choose r-1}(1-p)^{x-r}p^r$, $\ x = r, r+1, \ldots$ | $\dfrac{r}{p}$ | $\dfrac{r(1-p)}{p^2}$ | `*nbinom()` (counts failures!) |
+| $\text{Bernoulli}(p)$ | 1 success or 0 failure in one trial | $p^x(1-p)^{1-x}$, $\ x = 0, 1$ | $p$ | $p(1-p)$ | `*binom(size = 1)` |
+| $\text{Binomial}(n, p)$ | successes in $n$ trials | ${n \choose x}p^x(1-p)^{n-x}$, $\ x = 0, \ldots, n$ | $np$ | $np(1-p)$ | `*binom()` |
+| $\text{Geometric}(p)$ | trials until the 1st success | $(1-p)^{x-1}p$, $\ x = 1, 2, \ldots$ | $\dfrac{1}{p}$ | $\dfrac{1-p}{p^2}$ | `*geom()`$^*$ |
+| $\text{NegBin}(p, r)$ | trials until the $r^{th}$ success | ${x-1 \choose r-1}(1-p)^{x-r}p^r$, $\ x = r, r+1, \ldots$ | $\dfrac{r}{p}$ | $\dfrac{r(1-p)}{p^2}$ | `*nbinom()`$^*$ |
 | $\text{Poisson}(\lambda)$ | events in a time period or space | $\dfrac{e^{-\lambda}\lambda^x}{x!}$, $\ x = 0, 1, 2, \ldots$ | $\lambda$ | $\lambda$ | `*pois()` |
-| $\text{Hypergeo}(M, N, n)$ | successes in $n$ draws **without** replacement | $\dfrac{{M \choose x}{N-M \choose n-x}}{{N \choose n}}$ | $\dfrac{nM}{N}$ | $n\dfrac{M}{N}\left(1 - \dfrac{M}{N}\right)\dfrac{N-n}{N-1}$ | `*hyper()` |
+| $\text{Hypergeo}(M, N, n)$ | successes in $n$ draws, no replacement | $\dfrac{{M \choose x}{N-M \choose n-x}}{{N \choose n}}$ | $\dfrac{nM}{N}$ | $n\dfrac{M}{N}\left(1 - \dfrac{M}{N}\right)\dfrac{N-n}{N-1}$ | `*hyper()` |
 
-## Tool 2: Named continuous distributions (Lesson 13)
+$^*$ R's `*geom()` and `*nbinom()` count the **failures** before the success, not the trials: R's $x$ is our $x - r$ (with $r = 1$ for the geometric)
+
+## Tool 2: Named continuous distributions (Lesson 13) {.smaller}
 
 | Distribution | $X$ measures... | pdf $f_X(x)$ | $\text{E}(X)$ | $\text{Var}(X)$ | R |
 |---|---|---|---|---|---|
@@ -294,8 +135,6 @@ er_sims |>
 | $\text{Exponential}(\lambda)$ | waiting time until the 1st event | $\lambda e^{-\lambda x}$, $\ x > 0$ | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ | `*exp(rate = )` |
 | $\text{Gamma}(r, \lambda)$ | waiting time until the $r^{th}$ event | $\dfrac{\lambda^r}{\Gamma(r)}x^{r-1}e^{-\lambda x}$, $\ x > 0$ | $\dfrac{r}{\lambda}$ | $\dfrac{r}{\lambda^2}$ | `*gamma(shape = , rate = )` |
 | $\text{Normal}(\mu, \sigma^2)$ | a value that is symmetric and bell-shaped around $\mu$ | $\dfrac{1}{\sqrt{2\pi\sigma^2}}e^{-(x-\mu)^2/(2\sigma^2)}$ | $\mu$ | $\sigma^2$ | `*norm(sd = )` |
-
-. . .
 
 -   Gamma is also written $\text{Gamma}(\alpha, \beta)$ with shape $\alpha = r$ and **scale** $\beta = 1/\lambda$. BSTA 551's textbook uses this version, so check which one you're looking at!
 
@@ -310,8 +149,6 @@ er_sims |>
 | `q*()` | inverse CDF: the $x$ with $F_X(x) = p$ | `qnorm(0.975)` | **critical values** for confidence intervals and tests |
 | `r*()` | random draws | `rexp(10, rate = 1/10)` | **Simulation**, bootstrap, and checking methods |
 
-. . .
-
 ```{r}
 qnorm(0.975) # <1>
 1 - pnorm(1.96) # <2>
@@ -324,56 +161,7 @@ qnorm(0.975) # <1>
 
 ![](../img_slides/distribution_relationships.png){fig-align="center"}
 
-## Which distribution?
-
-::::: example
-::: ex-title
-Example 2
-:::
-
-::: ex-cont
-Name the distribution (with its parameters) that best models each RV.
-
-a.  The number of patients, out of 40 in a trial, who have a side effect, if each has a 10% chance independently
-b.  The number of hospital-acquired infections in a month, if they happen at an average rate of 3 per month
-c.  The time until the next ambulance arrives, if ambulances arrive at an average rate of 2 per hour
-d.  The number of patients screened until the 5th eligible patient is found, if 20% of patients are eligible
-e.  A patient's systolic blood pressure, if the population mean is 120 mmHg and the standard deviation is 15 mmHg
-:::
-:::::
-
-. . .
-
-::: columns
-::: {.column width="49%"}
-a.  $\text{Binomial}(n = 40, p = 0.1)$
-b.  $\text{Poisson}(\lambda = 3)$
-c.  $\text{Exponential}(\lambda = 2)$, in hours
-:::
-
-::: {.column width="49%"}
-d.  $\text{NegBin}(p = 0.2, r = 5)$
-e.  $\text{Normal}(\mu = 120, \sigma^2 = 15^2)$
-:::
-:::
-
-# Learning Objectives
-
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
-
-2.  Identify the **named distributions**, their means and variances, and how they are related
-
-::: lob
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
-:::
-
-4.  Translate a probability question into a **simulation** in R
-
-5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
-
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
-
-## Tool 3: Independence and conditioning
+## Tool 3: Independence and conditioning {.smaller}
 
 ::: columns
 ::: {.column width="49%"}
@@ -420,116 +208,9 @@ $\quad$ which means $f_{X|Y}(x|y) = f_X(x)$
 :::
 :::
 
-. . .
-
 -   These are the RV versions of the event rules from Lesson 4: $P(A | B) = \dfrac{P(A \cap B)}{P(B)}$, and $P(A \cap B) = P(A)P(B)$ when $A$ and $B$ are independent
 
 -   Two ways we use them: **build** a joint distribution from independent pieces (multiply), or **condition** on what we know (divide)
-
-## Conditioning on a total
-
-::::: example
-::: ex-title
-Example 3
-:::
-
-::: ex-cont
-Back to Lesson 12: emergency room 1 has $X \sim \text{Poisson}(50)$ visitors per day and emergency room 2 has $Y \sim \text{Poisson}(70)$, independently. On one day, the two ERs had $t = 120$ visitors in total. What is the distribution of $X$, given $X + Y = 120$?
-:::
-:::::
-
-. . .
-
--   Lesson 12: $T = X + Y \sim \text{Poisson}(50 + 70 = 120)$. The event $\{X = x, T = t\}$ is the same as $\{X = x, Y = t - x\}$, so
-
-. . .
-
-$$\begin{aligned}
-P(X = x \mid T = t) &= \dfrac{P(X = x,\ Y = t - x)}{P(T = t)} \overset{\text{indep.}}{=} \dfrac{P(X = x)\,P(Y = t - x)}{P(T = t)} = \dfrac{\dfrac{e^{-50}50^x}{x!} \cdot \dfrac{e^{-70}70^{t-x}}{(t-x)!}}{\dfrac{e^{-120}120^t}{t!}} \\[10pt]
-&= \dfrac{t!}{x!\,(t-x)!} \left(\dfrac{50}{120}\right)^x \left(\dfrac{70}{120}\right)^{t-x} \quad \text{for } x = 0, 1, \ldots, t
-\end{aligned}$$
-
-. . .
-
--   Given the total, $X \sim \text{Binomial}\left(t, \frac{50}{120}\right)$: each of the 120 visitors went to ER 1 with probability $\frac{5}{12}$
-
--   In BSTA 551: conditioning on a total like this is how you find **sufficient statistics** and improve estimators
-
-## Conditioning on a total: simulate it
-
-::::::: columns
-::::: {.column width="49%"}
-```{r}
-set.seed(1202)
-reps_er <- 100000 # <1>
-
-er_given_total <- tibble(sim = 1:reps_er) |>
-  mutate(
-    x = rpois(n(), lambda = 50), # <2>
-    y = rpois(n(), lambda = 70), # <3>
-    total = x + y
-  ) |>
-  filter(total == 120) # <4>
-
-er_given_total |>
-  summarise(
-    n_days = n(), # <5>
-    mean_x = mean(x), # <6>
-    var_x = var(x), # <7>
-    prob_x_le_45 = mean(x <= 45) # <8>
-  )
-pbinom(45, size = 120, prob = 50 / 120) # <9>
-```
-
-1.  More simulated days, because only a few will have exactly 120 visitors.
-2.  ER 1's visitors.
-3.  ER 2's visitors, simulated separately, so $X$ and $Y$ are independent.
-4.  **Condition:** keep only the days with exactly 120 visitors in total.
-5.  How many days had a total of 120.
-6.  Compare with the Binomial mean $120 \cdot \frac{5}{12} = 50$.
-7.  Compare with the Binomial variance $120 \cdot \frac{5}{12} \cdot \frac{7}{12} \approx 29.2$.
-8.  $P(X \leq 45 \mid T = 120)$ from the simulation.
-9.  The same probability from the Binomial distribution.
-:::::
-
-::: {.column width="2%"}
-:::
-
-::::: {.column width="49%"}
-```{r}
-#| fig-height: 6.5
-#| code-fold: true
-er_given_total |>
-  count(x) |>
-  mutate(sim_prob = n / sum(n),
-         binom_prob = dbinom(x, size = 120, prob = 50 / 120)) |>
-  ggplot(aes(x = x)) +
-  geom_col(aes(y = sim_prob), fill = "#29abe0") +
-  geom_point(aes(y = binom_prob), color = "#E89543", size = 3) +
-  labs(x = "ER 1 visitors, given 120 in total",
-       y = "Probability",
-       subtitle = "Bars: simulation. Points: Binomial(120, 5/12)")
-```
-
--   To simulate a **conditional** distribution: simulate everything, then `filter()` to the condition
-:::::
-:::::::
-
-# Learning Objectives
-
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
-
-2.  Identify the **named distributions**, their means and variances, and how they are related
-
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
-
-::: lob
-4.  Translate a probability question into a **simulation** in R
-:::
-
-5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
-
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
 
 ## Tool 4: Simulation, our universal check
 
@@ -545,23 +226,19 @@ er_given_total |>
 | Independent RVs | $f_{X,Y}(x, y) = f_X(x)f_Y(y)$ | a separate `r*()` column for each RV | any of the above |
 | A conditional probability | $P(A \mid B)$ | simulate everything | `filter(B)`, then `mean(A)` |
 
-. . .
-
 -   The more simulations (`reps`), the closer the summary is to the exact answer
 
 -   **Next:** in statistics, each simulation is a whole **sample** of $n$ values, so we add one more layer: `group_by(sample)`
 
-# Part 2: From probability to statistics {background-color="#006a4e"}
-
 # Learning Objectives
 
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
+1.  Recall the **expected value and variance rules** for functions and sums of RVs
 
-2.  Identify the **named distributions**, their means and variances, and how they are related
+2.  Recall the **named distributions**, their means and variances, and how they are related
 
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
+3.  Recall how **independence** and **conditioning** build joint and conditional distributions
 
-4.  Translate a probability question into a **simulation** in R
+4.  Recall how to translate a probability question into a **simulation** in R
 
 ::: lob
 5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
@@ -606,17 +283,13 @@ A [**statistic**]{style="color:#E25D3B;"} is any function of $X_1, \ldots, X_n$ 
 :::
 :::
 
-. . .
-
 -   A statistic is a function of RVs, so [**a statistic is itself an RV**]{style="color:#E25D3B;"}. Its distribution is called its [**sampling distribution**]{style="color:#E25D3B;"}
-
-. . .
 
 -   **Tool 3:** a random sample is independent, so its joint pdf is the **product** of the marginal pdfs:
 
 $$f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n f_X(x_i)$$
 
-## Looking ahead: the joint pdf becomes the likelihood
+## Looking ahead: the joint pdf becomes the likelihood {.smaller}
 
 -   Urgent care wait times are $\text{Exponential}(\lambda)$. For a random sample of $n$ patients, the joint pdf is
 
@@ -656,7 +329,7 @@ tibble(lambda = seq(0.01, 0.4, by = 0.001)) |>
 :::::
 :::::::
 
-## Mean and variance of the sample mean
+## Mean and variance of the sample mean {.smaller}
 
 ::::: theorem
 ::: thm-title
@@ -669,8 +342,6 @@ If $X_1, \ldots, X_n$ is a random sample from a population with mean $\mu$ and v
 $$\text{E}(\overline{X}) = \mu \qquad \text{and} \qquad \text{Var}(\overline{X}) = \dfrac{\sigma^2}{n}$$
 :::
 :::::
-
-. . .
 
 ::: columns
 ::: {.column width="49%"}
@@ -701,8 +372,6 @@ $$\text{Var}(\overline{X}) = \dfrac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \dfrac
 :::
 :::
 
-. . .
-
 -   $\overline{X}$ is right on target ($\mu$) on average, and its spread **shrinks** as $n$ grows
 
 -   Special case: for $X_i \sim \text{Bernoulli}(p)$, the sample proportion $\hat{p} = \overline{X}$ has $\text{E}(\hat{p}) = p$ and $\text{Var}(\hat{p}) = \dfrac{p(1-p)}{n}$
@@ -719,21 +388,15 @@ After a lab draw, the clinic promises to call with results some time in the next
 :::
 :::::
 
-. . .
-
 -   **Tool 2:** $\text{E}(X_i) = \dfrac{\theta}{2}$ and $\text{Var}(X_i) = \dfrac{\theta^2}{12}$
-
-. . .
 
 -   **Tool 1:**
 
 $$\text{E}(2\overline{X}) = 2 \cdot \dfrac{\theta}{2} = \theta \qquad \qquad \text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}$$
 
-. . .
-
 -   In BSTA 551, an estimator with $\text{E}(\hat{\theta}) = \theta$ is called **unbiased**
 
-## Simulating a sampling distribution: two layers
+## Simulating a sampling distribution: two layers {.smaller}
 
 ::::::: columns
 ::::: {.column width="49%"}
@@ -744,6 +407,7 @@ $$\text{E}(2\overline{X}) = 2 \cdot \dfrac{\theta}{2} = \theta \qquad \qquad \te
 
 ```{r}
 set.seed(1202)
+reps <- 10000
 theta <- 60 # <1>
 n_unif <- 5 # <2>
 
@@ -795,7 +459,7 @@ ggplot(unif_stats, aes(x = theta_hat_1)) +
 :::::
 :::::::
 
-## Not every statistic is a sum: the sample maximum
+## Not every statistic is a sum: the sample maximum {.smaller}
 
 -   Another natural guess for $\theta$: the **largest** call-back time we saw, $X_{\max}$. It's not a sum, so we need its **CDF**
 
@@ -810,8 +474,6 @@ If $X_1, \ldots, X_n$ is a random sample with CDF $F_X(x)$, then
 $$F_{X_{\max}}(x) = P(X_{\max} \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) \overset{\text{indep.}}{=} \prod_{i=1}^n P(X_i \leq x) = \big[F_X(x)\big]^n$$
 :::
 :::::
-
-. . .
 
 ::: columns
 ::: {.column width="49%"}
@@ -834,7 +496,7 @@ $$\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx =
 
 -   Same idea for the minimum: $P(X_{\min} > x) = \big[1 - F_X(x)\big]^n$, like the minimum of exponentials in Lesson 13
 
-## Which estimator is better?
+## Which estimator is better? {.smaller}
 
 ::::::: columns
 ::::: {.column width="49%"}
@@ -887,13 +549,13 @@ unif_stats |>
 
 # Learning Objectives
 
-1.  Apply the **expected value and variance rules** to functions and sums of RVs
+1.  Recall the **expected value and variance rules** for functions and sums of RVs
 
-2.  Identify the **named distributions**, their means and variances, and how they are related
+2.  Recall the **named distributions**, their means and variances, and how they are related
 
-3.  Use **independence** and **conditioning** to build joint and conditional distributions
+3.  Recall how **independence** and **conditioning** build joint and conditional distributions
 
-4.  Translate a probability question into a **simulation** in R
+4.  Recall how to translate a probability question into a **simulation** in R
 
 5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
 
@@ -901,7 +563,7 @@ unif_stats |>
 6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
 :::
 
-## Sums of independent normal RVs are normal
+## Sums of independent normal RVs are normal {.smaller}
 
 -   Lesson 17 (CLT): for **large** $n$, $\overline{X}$ is **approximately** normal, whatever the population. If the population is **normal**, we can do better:
 
@@ -917,11 +579,7 @@ $$a_1X_1 + \cdots + a_nX_n + b \sim \text{Normal}\left(\sum_{i=1}^n a_i\mu_i + b
 :::
 :::::
 
-. . .
-
 -   Mean and variance: **Tool 1**. The new part: the **shape stays normal** (like "sums of independent Poissons are Poisson")
-
-. . .
 
 ::: columns
 ::: {.column width="49%"}
@@ -955,7 +613,7 @@ The variances **add**, even though we subtract!
 :::
 :::
 
-## Blood pressure
+## Blood pressure {.smaller}
 
 ::::: example
 ::: ex-title
@@ -969,8 +627,6 @@ a.  What is the probability that the sample mean SBP is above 130 mmHg?
 b.  A second, independent group of 9 adults is drawn from the same population. What is the probability that the two sample means differ by more than 10 mmHg?
 :::
 :::::
-
-. . .
 
 ::: columns
 ::: {.column width="49%"}
@@ -996,8 +652,6 @@ $$P(|\overline{X}_1 - \overline{X}_2| > 10) = 2\,P\left(Z > \dfrac{10}{\sqrt{50}
 ```
 :::
 :::
-
-. . .
 
 -   Part b: even with **no real difference** between groups, there's a 16% chance of a 10 mmHg gap. This is the idea behind two-sample tests in BSTA 551!
 
@@ -1035,15 +689,13 @@ tibble(sample = rep(1:reps, each = n_samp)) |>
 
 -   But the **shape** is skewed right, so the Normal curve (orange) is a poor fit for $n = 5$
 
-. . .
-
 -   Mean and variance of $\overline{X}$: always true (with independence)
 
 -   Normal shape of $\overline{X}$: **exact** if the population is normal, **approximate** (CLT) otherwise
 :::::
 :::::::
 
-## The sample variance: unbiased, and connected to chi-squared
+## The sample variance: unbiased, and connected to chi-squared {.smaller}
 
 ::: columns
 ::: {.column width="49%"}
@@ -1055,13 +707,9 @@ $\text{E}(S^2) = \sigma^2$ (Tool 1: the variance shortcut)
 ::: proof-cont
 Expand: $\displaystyle\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n X_i^2 - n\overline{X}^2$
 
-. . .
-
 Rearrange the shortcut, $\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2$:
 
 $$\text{E}(X_i^2) = \sigma^2 + \mu^2 \qquad \text{E}(\overline{X}^2) = \dfrac{\sigma^2}{n} + \mu^2$$
-
-. . .
 
 $$\text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2$$
 
@@ -1074,7 +722,6 @@ Divide by $n - 1$: $\text{E}(S^2) = \sigma^2$ $\checkmark$. That's why we divide
 :::
 
 ::: {.column width="49%"}
-. . .
 
 ::::: fact
 ::: fact-title
@@ -1152,7 +799,7 @@ t_stats |>
 :::::
 :::::::
 
-## The Law of Large Numbers vs. the CLT
+## The Law of Large Numbers vs. the CLT {.smaller}
 
 ::::::: columns
 ::::: {.column width="49%"}
@@ -1170,8 +817,6 @@ $$P\big(|\overline{X}_n - \mu| > \epsilon\big) \to 0 \quad \text{as } n \to \inf
 -   Lesson 10: the running average of die rolls settled at $\text{E}(X)$. That was the LLN!
 
 -   Why: $\text{E}(\overline{X}_n) = \mu$ and $\text{Var}(\overline{X}_n) = \sigma^2/n \to 0$
-
-. . .
 
 -   **LLN:** $\overline{X}$ **collapses** onto $\mu$ (where it ends up)
 
@@ -1212,8 +857,6 @@ expand_grid(
 :::::
 :::::::
 
-# Wrapping up
-
 ## Summary of sampling distributions
 
 | Statistic | Population | Mean | Variance | Distribution |
@@ -1226,7 +869,7 @@ expand_grid(
 
 ## Main takeaways
 
--   **Tool 1:** Expected values of sums never need independence; variances of sums do. $\text{E}[(X - c)^2] = \text{Var}(X) + (\mu - c)^2$
+-   **Tool 1:** Expected values of sums never need independence; variances of sums do
 
 -   **Tool 2:** Know each named distribution's story, pmf/pdf, mean, and variance, and the `d`/`p`/`q`/`r` functions in R
 
@@ -1242,9 +885,7 @@ expand_grid(
 
 | Today | Where it shows up in BSTA 551 |
 |-------|-------------------------------|
-| $\text{E}[(X - c)^2] = \text{Var}(X) + (\mu - c)^2$ | Mean squared error = variance + bias$^2$ |
 | `d*()`, `p*()`, `q*()` | Likelihoods, p-values, and critical values |
-| Conditioning on a total (two ERs) | Sufficient statistics and improving estimators |
 | Joint pdf of a random sample | Likelihood and maximum likelihood estimation |
 | Comparing $2\overline{X}$ and $\frac{n+1}{n}X_{\max}$ | Bias, variance, and choosing the "best" unbiased estimator |
 | $\overline{X}$ exactly normal; $\overline{X}_1 - \overline{X}_2$ | z confidence intervals and two-sample tests |

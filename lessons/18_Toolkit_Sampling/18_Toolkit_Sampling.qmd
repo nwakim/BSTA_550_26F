@@ -44,7 +44,7 @@ theme_set(theme_bw(base_size = 28))
 
 5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
 
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
+6.  Explain when $\overline{X}$ is **exactly** normal and when it is **approximately** normal (CLT), and connect $S^2$ to the chi-squared distribution
 
 ## Where are we?
 
@@ -246,7 +246,7 @@ $\quad$ which means $f_{X|Y}(x|y) = f_X(x)$
 5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
 :::
 
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
+6.  Explain when $\overline{X}$ is **exactly** normal and when it is **approximately** normal (CLT), and connect $S^2$ to the chi-squared distribution
 
 ## Random samples and statistics
 
@@ -434,11 +434,8 @@ After a lab draw, the clinic promises to call with results some time in the next
 
 $$\text{E}(2\overline{X}) = \text{E}\left(2 \cdot \dfrac{1}{n}\sum_{i=1}^n X_i\right) = \dfrac{2}{n}\sum_{i=1}^n \text{E}(X_i) = \dfrac{2}{n} \cdot n \cdot \dfrac{\theta}{2} = \theta$$
 
-$$\text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}$$
+$$\text{Var}(2\overline{X}) = \text{Var}\left(\dfrac{2}{n}\sum_{i=1}^n X_i\right) = \dfrac{4}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \dfrac{4}{n^2} \cdot n \cdot \dfrac{\theta^2}{12} = \dfrac{\theta^2}{3n}$$
 
-<!-- @claude: can you draw out the variance calc? -->
-
--   In BSTA 551, an estimator with $\text{E}(\widehat{\theta}) = \theta$ is called **unbiased**
 
 ## Not every statistic is a sum: the sample maximum
 
@@ -583,7 +580,7 @@ unif_stats |>
 5.  Describe a **random sample** and find the mean, variance, and distribution of **statistics** like $\overline{X}$ and $X_{\max}$
 
 ::: lob
-6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
+6.  Explain when $\overline{X}$ is **exactly** normal and when it is **approximately** normal (CLT), and connect $S^2$ to the chi-squared distribution
 :::
 
 ## Sums of independent normal RVs are normal
@@ -648,17 +645,17 @@ $\text{E}(S^2) = \sigma^2$ (Tool 1: the variance shortcut)
 :::
 
 ::: proof-cont
-Expand: $S^2 = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n X_i^2 - n\overline{X}^2$
+The [**sum of squares**]{style="color:#E25D3B;"} is $\ SS = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2$, and the sample variance divides it by $n - 1$: $\ S^2 = \dfrac{SS}{n-1}$
 
-Rearrange the shortcut, $\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2$:
+Expand: $SS = \displaystyle\sum_{i=1}^n X_i^2 - n\overline{X}^2$. Rearrange the shortcut, $\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2$:
 
 $$\text{E}(X_i^2) = \sigma^2 + \mu^2 \qquad \text{E}(\overline{X}^2) = \dfrac{\sigma^2}{n} + \mu^2$$
 
-$$\text{E}\left( S^2 \right) = \text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2$$
+$$\text{E}(SS) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2$$
 
-Divide by $n - 1$: $\text{E}\left(\dfrac{S^2}{n-1} \right) = \sigma^2$ $\checkmark$. 
+Divide by $n - 1$: $\quad \text{E}(S^2) = \dfrac{\text{E}(SS)}{n-1} = \dfrac{(n-1)\sigma^2}{n-1} = \sigma^2$ $\checkmark$
 
-- That's why we divide by $n - 1$!
+-   That's why we divide by $n - 1$!
 :::
 :::::
 
@@ -676,6 +673,8 @@ If $X_1, \ldots, X_n \overset{iid}{\sim} \text{Normal}(\mu, \sigma^2)$, then
 $$\dfrac{(n-1)S^2}{\sigma^2} \sim \chi^2_{(n-1)}$$
 :::
 :::::
+
+-   $(n-1)S^2 = SS$, the sum of squares, so $\dfrac{(n-1)S^2}{\sigma^2} = \displaystyle\sum_{i=1}^n \left(\dfrac{X_i - \overline{X}}{\sigma}\right)^2$
 
 -   Lesson 13: $\chi^2_{(n)}$ is a sum of $n$ squared standard normals. Replacing $\mu$ with $\overline{X}$ costs one degree of freedom
 :::::
@@ -747,65 +746,6 @@ t_stats |>
 :::::
 :::::::
 
-## The Law of Large Numbers vs. the CLT
-
-::::::: columns
-::::: {.column width="60%"}
-::::: theorem
-::: thm-title
-Law of Large Numbers (informal)
-:::
-
-::: thm-cont
-If $X_1, X_2, \ldots$ are iid with mean $\mu$ and finite variance, then for any small distance $\epsilon > 0$,
-$$P\big(|\overline{X}_n - \mu| > \epsilon\big) \to 0 \quad \text{as } n \to \infty$$
-:::
-:::::
-
--   Lesson 10: the running average of die rolls settled at $\text{E}(X)$. That was the LLN!
-
--   Why: $\text{E}(\overline{X}_n) = \mu$ and $\text{Var}(\overline{X}_n) = \sigma^2/n \to 0$
-
--   **LLN:** $\overline{X}$ **collapses** onto $\mu$ (where it ends up)
-
--   **CLT:** standardize $(\overline{X} - \mu)/(\sigma/\sqrt{n})$ and the **shape** is Normal (how it varies around $\mu$)
-
-:::::
-
-::: {.column width="2%"}
-:::
-
-::::: {.column width="38%"}
-```{r}
-#| fig-height: 7.5
-#| code-fold: true
-set.seed(1202)
-
-expand_grid(
-  n_samp = c(5, 25, 100, 400),
-  sample = 1:reps
-) |>
-  mutate(
-    # Lesson 13: a sum of n independent Exponential(rate) RVs is
-    # Gamma(n, rate), so we can simulate each sample mean directly
-    xbar = rgamma(n(), shape = n_samp, rate = 1 / 10) / n_samp,
-    n_label = factor(paste("n =", n_samp),
-                     levels = paste("n =", c(5, 25, 100, 400)))
-  ) |>
-  ggplot(aes(x = xbar)) +
-  geom_histogram(aes(y = after_stat(density)), bins = 60,
-                 fill = "#29abe0", color = "white") +
-  geom_vline(xintercept = 10, color = "#E89543", linewidth = 1.2) +
-  facet_wrap(~ n_label, ncol = 2) +
-  coord_cartesian(xlim = c(0, 30)) +
-  labs(x = expression(bar(X)), y = "Density",
-       title = "Sample means of Exponential wait times")
-```
-
--   In BSTA 551: an estimator that closes in on the parameter is **consistent** (LLN); the CLT gives large-sample confidence intervals and tests
-:::::
-:::::::
-
 ## Summary of sampling distributions
 
 | Statistic | Population | Mean | Variance | Distribution |
@@ -839,4 +779,4 @@ expand_grid(
 | Comparing $2\overline{X}$ and $\frac{n+1}{n}X_{\max}$ | Bias, variance, and choosing the "best" unbiased estimator |
 | $\overline{X}$ exactly normal; $\overline{X}_1 - \overline{X}_2$ | z confidence intervals and two-sample tests |
 | $(n-1)S^2/\sigma^2 \sim \chi^2_{(n-1)}$ and the $t$ preview | Confidence intervals for $\sigma^2$; the $t$ interval and $t$ test |
-| LLN and CLT | Consistency; large-sample (Wald) intervals and tests |
+| CLT | Large-sample (Wald) confidence intervals and tests |

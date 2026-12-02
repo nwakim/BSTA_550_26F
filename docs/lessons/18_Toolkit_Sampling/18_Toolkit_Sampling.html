@@ -225,7 +225,7 @@ Nicky Wakim
 <p><strong>Part 2: From probability to statistics</strong></p>
 <ol start="5" type="1">
 <li><p>Describe a <strong>random sample</strong> and find the mean, variance, and distribution of <strong>statistics</strong> like <span class="math inline">\(\overline{X}\)</span> and <span class="math inline">\(X_{\max}\)</span></p></li>
-<li><p>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal, when it is <strong>approximately</strong> normal (CLT), and what happens to it as <span class="math inline">\(n\)</span> grows (LLN)</p></li>
+<li><p>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal and when it is <strong>approximately</strong> normal (CLT), and connect <span class="math inline">\(S^2\)</span> to the chi-squared distribution</p></li>
 </ol>
 </section>
 <section id="where-are-we" class="slide level2">
@@ -644,7 +644,7 @@ Nicky Wakim
 </ol>
 </div>
 <ol start="6" type="1">
-<li>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal, when it is <strong>approximately</strong> normal (CLT), and what happens to it as <span class="math inline">\(n\)</span> grows (LLN)</li>
+<li>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal and when it is <strong>approximately</strong> normal (CLT), and connect <span class="math inline">\(S^2\)</span> to the chi-squared distribution</li>
 </ol>
 </section>
 <section id="random-samples-and-statistics" class="slide level2">
@@ -866,11 +866,7 @@ Nicky Wakim
 <li><strong>Tool 2:</strong> <span class="math inline">\(\text{E}(X_i) = \dfrac{\theta}{2}\)</span> and <span class="math inline">\(\text{Var}(X_i) = \dfrac{\theta^2}{12}\)</span>, so by <strong>Tool 1</strong>:</li>
 </ul>
 <p><span class="math display">\[\text{E}(2\overline{X}) = \text{E}\left(2 \cdot \dfrac{1}{n}\sum_{i=1}^n X_i\right) = \dfrac{2}{n}\sum_{i=1}^n \text{E}(X_i) = \dfrac{2}{n} \cdot n \cdot \dfrac{\theta}{2} = \theta\]</span></p>
-<p><span class="math display">\[\text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{3n}\]</span></p>
-<!-- @claude: can you draw out the variance calc? -->
-<ul>
-<li>In BSTA 551, an estimator with <span class="math inline">\(\text{E}(\widehat{\theta}) = \theta\)</span> is called <strong>unbiased</strong></li>
-</ul>
+<p><span class="math display">\[\text{Var}(2\overline{X}) = \text{Var}\left(\dfrac{2}{n}\sum_{i=1}^n X_i\right) = \dfrac{4}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \dfrac{4}{n^2} \cdot n \cdot \dfrac{\theta^2}{12} = \dfrac{\theta^2}{3n}\]</span></p>
 </section>
 <section id="not-every-statistic-is-a-sum-the-sample-maximum" class="slide level2">
 <h2>Not every statistic is a sum: the sample maximum</h2>
@@ -1031,7 +1027,7 @@ Nicky Wakim
 </ol>
 <div class="lob">
 <ol start="6" type="1">
-<li>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal, when it is <strong>approximately</strong> normal (CLT), and what happens to it as <span class="math inline">\(n\)</span> grows (LLN)</li>
+<li>Explain when <span class="math inline">\(\overline{X}\)</span> is <strong>exactly</strong> normal and when it is <strong>approximately</strong> normal (CLT), and connect <span class="math inline">\(S^2\)</span> to the chi-squared distribution</li>
 </ol>
 </div>
 </section>
@@ -1086,11 +1082,11 @@ Nicky Wakim
 <p><span class="math inline">\(\text{E}(S^2) = \sigma^2\)</span> (Tool 1: the variance shortcut)</p>
 </div>
 <div class="proof-cont">
-<p>Expand: <span class="math inline">\(S^2 = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2 = \sum_{i=1}^n X_i^2 - n\overline{X}^2\)</span></p>
-<p>Rearrange the shortcut, <span class="math inline">\(\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2\)</span>:</p>
+<p>The <span style="color:#E25D3B;"><strong>sum of squares</strong></span> is <span class="math inline">\(\ SSE = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2\)</span>, and the sample variance divides it by <span class="math inline">\(n - 1\)</span>: <span class="math inline">\(\ S^2 = \dfrac{SSE}{n-1}\)</span></p>
+<p>Expand: <span class="math inline">\(SSE = \displaystyle\sum_{i=1}^n X_i^2 - n\overline{X}^2\)</span>. Rearrange the shortcut, <span class="math inline">\(\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2\)</span>:</p>
 <p><span class="math display">\[\text{E}(X_i^2) = \sigma^2 + \mu^2 \qquad \text{E}(\overline{X}^2) = \dfrac{\sigma^2}{n} + \mu^2\]</span></p>
-<p><span class="math display">\[\text{E}\left( S^2 \right) = \text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2\]</span></p>
-<p>Divide by <span class="math inline">\(n - 1\)</span>: <span class="math inline">\(\text{E}\left(\dfrac{S^2}{n-1} \right) = \sigma^2\)</span> <span class="math inline">\(\checkmark\)</span>.</p>
+<p><span class="math display">\[\text{E}(SSE) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2\]</span></p>
+<p>Divide by <span class="math inline">\(n - 1\)</span>: <span class="math inline">\(\quad \text{E}(S^2) = \dfrac{\text{E}(SSE)}{n-1} = \dfrac{(n-1)\sigma^2}{n-1} = \sigma^2\)</span> <span class="math inline">\(\checkmark\)</span></p>
 <ul>
 <li>That’s why we divide by <span class="math inline">\(n - 1\)</span>!</li>
 </ul>
@@ -1110,7 +1106,8 @@ Nicky Wakim
 </div>
 </div>
 <ul>
-<li>Lesson 13: <span class="math inline">\(\chi^2_{(n)}\)</span> is a sum of <span class="math inline">\(n\)</span> squared standard normals. Replacing <span class="math inline">\(\mu\)</span> with <span class="math inline">\(\overline{X}\)</span> costs one degree of freedom</li>
+<li><p><span class="math inline">\((n-1)S^2 = SSE\)</span>, the sum of squares, so <span class="math inline">\(\dfrac{(n-1)S^2}{\sigma^2} = \displaystyle\sum_{i=1}^n \left(\dfrac{X_i - \overline{X}}{\sigma}\right)^2\)</span></p></li>
+<li><p>Lesson 13: <span class="math inline">\(\chi^2_{(n)}\)</span> is a sum of <span class="math inline">\(n\)</span> squared standard normals. Replacing <span class="math inline">\(\mu\)</span> with <span class="math inline">\(\overline{X}\)</span> costs one degree of freedom</p></li>
 </ul>
 </div><div class="column" style="width:2%;">
 
@@ -1147,7 +1144,7 @@ Nicky Wakim
 <li><span class="math inline">\(Z = \dfrac{\overline{X} - \mu}{\sigma / \sqrt{n}} \sim \text{Normal}(0, 1)\)</span> needs <span class="math inline">\(\sigma\)</span>, which we usually don’t know. Replace <span class="math inline">\(\sigma\)</span> with <span class="math inline">\(S\)</span>: <span class="math inline">\(\quad T = \dfrac{\overline{X} - \mu}{S / \sqrt{n}}\)</span></li>
 </ul>
 <div class="columns">
-<div class="column" style="width:49%;">
+<div class="column" style="width:46%;">
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1177,15 +1174,17 @@ Nicky Wakim
 </div>
 </div><div class="column" style="width:2%;">
 
-</div><div class="column" style="width:49%;">
+</div><div class="column" style="width:52%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-7"><pre class="sourceCode numberSource r code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode r"><span id="annotated-cell-7-1"><a href="#annotated-cell-7-1" aria-label="1"></a>t_stats <span class="sc">|&gt;</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1">1</button><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a>  <span class="fu">summarise</span>(<span class="at">prob_beyond_1.96 =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(t) <span class="sc">&gt;</span> <span class="fl">1.96</span>))</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1">1</button><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a>  <span class="fu">summarise</span>(</span>
+<span id="annotated-cell-7-3"><a href="#annotated-cell-7-3" aria-label="3"></a>    <span class="at">prob_beyond_1.96 =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(t) <span class="sc">&gt;</span> <span class="fl">1.96</span>)</span>
+<span id="annotated-cell-7-4"><a href="#annotated-cell-7-4" aria-label="4"></a>    )</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-7" data-code-lines="2" data-code-annotation="1">For a standard normal, <span class="math inline">\(P(|Z| &gt; 1.96) = 0.05\)</span>.</span>
+<span data-code-cell="annotated-cell-7" data-code-lines="2,3,4" data-code-annotation="1">For a standard normal, <span class="math inline">\(P(|Z| &gt; 1.96) = 0.05\)</span>.</span>
 </dd>
 </dl>
 </div>
@@ -1199,65 +1198,6 @@ Nicky Wakim
 <ul>
 <li><p>With <span class="math inline">\(n = 5\)</span>, <span class="math inline">\(T\)</span> has <strong>heavier tails</strong> than the normal: extreme values happen much more than 5% of the time</p></li>
 <li><p><span class="math inline">\(T\)</span> follows the <span style="color:#E25D3B;"><strong><span class="math inline">\(t\)</span> distribution</strong></span> with <span class="math inline">\(n - 1\)</span> degrees of freedom, one of the first big results in BSTA 551</p></li>
-</ul>
-</div></div>
-</section>
-<section id="the-law-of-large-numbers-vs.-the-clt" class="slide level2">
-<h2>The Law of Large Numbers vs.&nbsp;the CLT</h2>
-<div class="columns">
-<div class="column" style="width:60%;">
-<div class="theorem">
-<div class="thm-title">
-<p>Law of Large Numbers (informal)</p>
-</div>
-<div class="thm-cont">
-<p>If <span class="math inline">\(X_1, X_2, \ldots\)</span> are iid with mean <span class="math inline">\(\mu\)</span> and finite variance, then for any small distance <span class="math inline">\(\epsilon &gt; 0\)</span>, <span class="math display">\[P\big(|\overline{X}_n - \mu| &gt; \epsilon\big) \to 0 \quad \text{as } n \to \infty\]</span></p>
-</div>
-</div>
-<ul>
-<li><p>Lesson 10: the running average of die rolls settled at <span class="math inline">\(\text{E}(X)\)</span>. That was the LLN!</p></li>
-<li><p>Why: <span class="math inline">\(\text{E}(\overline{X}_n) = \mu\)</span> and <span class="math inline">\(\text{Var}(\overline{X}_n) = \sigma^2/n \to 0\)</span></p></li>
-<li><p><strong>LLN:</strong> <span class="math inline">\(\overline{X}\)</span> <strong>collapses</strong> onto <span class="math inline">\(\mu\)</span> (where it ends up)</p></li>
-<li><p><strong>CLT:</strong> standardize <span class="math inline">\((\overline{X} - \mu)/(\sigma/\sqrt{n})\)</span> and the <strong>shape</strong> is Normal (how it varies around <span class="math inline">\(\mu\)</span>)</p></li>
-</ul>
-</div><div class="column" style="width:2%;">
-
-</div><div class="column" style="width:38%;">
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">1202</span>)</span>
-<span id="cb7-2"><a aria-label="2"></a></span>
-<span id="cb7-3"><a aria-label="3"></a><span class="fu">expand_grid</span>(</span>
-<span id="cb7-4"><a aria-label="4"></a>  <span class="at">n_samp =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>),</span>
-<span id="cb7-5"><a aria-label="5"></a>  <span class="at">sample =</span> <span class="dv">1</span><span class="sc">:</span>reps</span>
-<span id="cb7-6"><a aria-label="6"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb7-7"><a aria-label="7"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb7-8"><a aria-label="8"></a>    <span class="co"># Lesson 13: a sum of n independent Exponential(rate) RVs is</span></span>
-<span id="cb7-9"><a aria-label="9"></a>    <span class="co"># Gamma(n, rate), so we can simulate each sample mean directly</span></span>
-<span id="cb7-10"><a aria-label="10"></a>    <span class="at">xbar =</span> <span class="fu">rgamma</span>(<span class="fu">n</span>(), <span class="at">shape =</span> n_samp, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">/</span> n_samp,</span>
-<span id="cb7-11"><a aria-label="11"></a>    <span class="at">n_label =</span> <span class="fu">factor</span>(<span class="fu">paste</span>(<span class="st">"n ="</span>, n_samp),</span>
-<span id="cb7-12"><a aria-label="12"></a>                     <span class="at">levels =</span> <span class="fu">paste</span>(<span class="st">"n ="</span>, <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>)))</span>
-<span id="cb7-13"><a aria-label="13"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-14"><a aria-label="14"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> xbar)) <span class="sc">+</span></span>
-<span id="cb7-15"><a aria-label="15"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">bins =</span> <span class="dv">60</span>,</span>
-<span id="cb7-16"><a aria-label="16"></a>                 <span class="at">fill =</span> <span class="st">"#29abe0"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb7-17"><a aria-label="17"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">10</span>, <span class="at">color =</span> <span class="st">"#E89543"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb7-18"><a aria-label="18"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> n_label, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb7-19"><a aria-label="19"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">30</span>)) <span class="sc">+</span></span>
-<span id="cb7-20"><a aria-label="20"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(<span class="fu">bar</span>(X)), <span class="at">y =</span> <span class="st">"Density"</span>,</span>
-<span id="cb7-21"><a aria-label="21"></a>       <span class="at">title =</span> <span class="st">"Sample means of Exponential wait times"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="18_Toolkit_Sampling_files/figure-revealjs/unnamed-chunk-7-1.png" width="960"></p>
-</figure>
-</div>
-</div>
-</div>
-<ul>
-<li>In BSTA 551: an estimator that closes in on the parameter is <strong>consistent</strong> (LLN); the CLT gives large-sample confidence intervals and tests</li>
 </ul>
 </div></div>
 </section>
@@ -1315,58 +1255,6 @@ Nicky Wakim
 <td><span class="math inline">\(\dfrac{n}{n+1}\theta\)</span></td>
 <td><span class="math inline">\(\dfrac{n\theta^2}{(n+1)^2(n+2)}\)</span></td>
 <td>CDF <span class="math inline">\(\left(\frac{x}{\theta}\right)^n\)</span></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="main-takeaways" class="slide level2">
-<h2>Main takeaways</h2>
-<ul>
-<li><p><strong>Tool 1:</strong> Expected values of sums never need independence; variances of sums do</p></li>
-<li><p><strong>Tool 2:</strong> Know each named distribution’s story, pmf/pdf, mean, and variance, and the <code>d</code>/<code>p</code>/<code>q</code>/<code>r</code> functions in R</p></li>
-<li><p><strong>Tool 3:</strong> Independent → <strong>multiply</strong> to get a joint distribution. Conditioning → <strong>divide</strong> by the probability of what we know</p></li>
-<li><p><strong>Tool 4:</strong> Simulate, transform, summarize. For statistics, add a layer: simulate whole samples with <code>group_by(sample)</code></p></li>
-<li><p>A <strong>statistic</strong> is an RV with a <strong>sampling distribution</strong>. Sums and averages: use Tool 1. Other statistics (like the max): find the CDF</p></li>
-<li><p><strong>Linear combinations of independent normals are normal</strong>, so <span class="math inline">\(\overline{X}\)</span> is exactly normal for a normal population; otherwise the CLT makes it approximately normal</p></li>
-</ul>
-</section>
-<section id="looking-ahead-to-bsta-551" class="slide level2">
-<h2>Looking ahead to BSTA 551</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 18%">
-<col style="width: 81%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Today</th>
-<th>Where it shows up in BSTA 551</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>d*()</code>, <code>p*()</code>, <code>q*()</code></td>
-<td>Likelihoods, p-values, and critical values</td>
-</tr>
-<tr class="even">
-<td>Joint pdf of a random sample</td>
-<td>Likelihood and maximum likelihood estimation</td>
-</tr>
-<tr class="odd">
-<td>Comparing <span class="math inline">\(2\overline{X}\)</span> and <span class="math inline">\(\frac{n+1}{n}X_{\max}\)</span></td>
-<td>Bias, variance, and choosing the “best” unbiased estimator</td>
-</tr>
-<tr class="even">
-<td><span class="math inline">\(\overline{X}\)</span> exactly normal; <span class="math inline">\(\overline{X}_1 - \overline{X}_2\)</span></td>
-<td>z confidence intervals and two-sample tests</td>
-</tr>
-<tr class="odd">
-<td><span class="math inline">\((n-1)S^2/\sigma^2 \sim \chi^2_{(n-1)}\)</span> and the <span class="math inline">\(t\)</span> preview</td>
-<td>Confidence intervals for <span class="math inline">\(\sigma^2\)</span>; the <span class="math inline">\(t\)</span> interval and <span class="math inline">\(t\)</span> test</td>
-</tr>
-<tr class="even">
-<td>LLN and CLT</td>
-<td>Consistency; large-sample (Wald) intervals and tests</td>
 </tr>
 </tbody>
 </table>

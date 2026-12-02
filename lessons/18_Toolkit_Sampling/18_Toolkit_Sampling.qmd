@@ -645,15 +645,15 @@ $\text{E}(S^2) = \sigma^2$ (Tool 1: the variance shortcut)
 :::
 
 ::: proof-cont
-The [**sum of squares**]{style="color:#E25D3B;"} is $\ SS = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2$, and the sample variance divides it by $n - 1$: $\ S^2 = \dfrac{SS}{n-1}$
+The [**sum of squares**]{style="color:#E25D3B;"} is $\ SSE = \displaystyle\sum_{i=1}^n (X_i - \overline{X})^2$, and the sample variance divides it by $n - 1$: $\ S^2 = \dfrac{SSE}{n-1}$
 
-Expand: $SS = \displaystyle\sum_{i=1}^n X_i^2 - n\overline{X}^2$. Rearrange the shortcut, $\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2$:
+Expand: $SSE = \displaystyle\sum_{i=1}^n X_i^2 - n\overline{X}^2$. Rearrange the shortcut, $\text{E}(Y^2) = \text{Var}(Y) + [\text{E}(Y)]^2$:
 
 $$\text{E}(X_i^2) = \sigma^2 + \mu^2 \qquad \text{E}(\overline{X}^2) = \dfrac{\sigma^2}{n} + \mu^2$$
 
-$$\text{E}(SS) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2$$
+$$\text{E}(SSE) = n(\sigma^2 + \mu^2) - n\left(\dfrac{\sigma^2}{n} + \mu^2\right) = (n-1)\sigma^2$$
 
-Divide by $n - 1$: $\quad \text{E}(S^2) = \dfrac{\text{E}(SS)}{n-1} = \dfrac{(n-1)\sigma^2}{n-1} = \sigma^2$ $\checkmark$
+Divide by $n - 1$: $\quad \text{E}(S^2) = \dfrac{\text{E}(SSE)}{n-1} = \dfrac{(n-1)\sigma^2}{n-1} = \sigma^2$ $\checkmark$
 
 -   That's why we divide by $n - 1$!
 :::
@@ -674,7 +674,7 @@ $$\dfrac{(n-1)S^2}{\sigma^2} \sim \chi^2_{(n-1)}$$
 :::
 :::::
 
--   $(n-1)S^2 = SS$, the sum of squares, so $\dfrac{(n-1)S^2}{\sigma^2} = \displaystyle\sum_{i=1}^n \left(\dfrac{X_i - \overline{X}}{\sigma}\right)^2$
+-   $(n-1)S^2 = SSE$, the sum of squares, so $\dfrac{(n-1)S^2}{\sigma^2} = \displaystyle\sum_{i=1}^n \left(\dfrac{X_i - \overline{X}}{\sigma}\right)^2$
 
 -   Lesson 13: $\chi^2_{(n)}$ is a sum of $n$ squared standard normals. Replacing $\mu$ with $\overline{X}$ costs one degree of freedom
 :::::
@@ -707,9 +707,9 @@ tibble(sample = rep(1:reps, each = 9)) |>
 -   $Z = \dfrac{\overline{X} - \mu}{\sigma / \sqrt{n}} \sim \text{Normal}(0, 1)$ needs $\sigma$, which we usually don't know. Replace $\sigma$ with $S$: $\quad T = \dfrac{\overline{X} - \mu}{S / \sqrt{n}}$
 
 ::::::: columns
-::::: {.column width="49%"}
+::::: {.column width="46%"}
 ```{r}
-#| fig-height: 5.5
+#| fig-height: 6
 #| code-fold: true
 set.seed(1202)
 n_samp <- 5
@@ -732,10 +732,12 @@ ggplot(t_stats, aes(x = t)) +
 ::: {.column width="2%"}
 :::
 
-::::: {.column width="49%"}
+::::: {.column width="52%"}
 ```{r}
 t_stats |>
-  summarise(prob_beyond_1.96 = mean(abs(t) > 1.96)) # <1>
+  summarise( # <1>
+    prob_beyond_1.96 = mean(abs(t) > 1.96) # <1>
+    ) # <1>
 ```
 
 1.  For a standard normal, $P(|Z| > 1.96) = 0.05$.
@@ -755,28 +757,3 @@ t_stats |>
 | $\widehat{p}$ | $\text{Bernoulli}(p)$ | $p$ | $\dfrac{p(1-p)}{n}$ | $n\widehat{p} \sim \text{Binomial}(n, p)$ |
 | $S^2$ | any | $\sigma^2$ | | $\dfrac{(n-1)S^2}{\sigma^2} \sim \chi^2_{(n-1)}$ if Normal |
 | $X_{\max}$ | $\text{Uniform}(0, \theta)$ | $\dfrac{n}{n+1}\theta$ | $\dfrac{n\theta^2}{(n+1)^2(n+2)}$ | CDF $\left(\frac{x}{\theta}\right)^n$ |
-
-## Main takeaways
-
--   **Tool 1:** Expected values of sums never need independence; variances of sums do
-
--   **Tool 2:** Know each named distribution's story, pmf/pdf, mean, and variance, and the `d`/`p`/`q`/`r` functions in R
-
--   **Tool 3:** Independent → **multiply** to get a joint distribution. Conditioning → **divide** by the probability of what we know
-
--   **Tool 4:** Simulate, transform, summarize. For statistics, add a layer: simulate whole samples with `group_by(sample)`
-
--   A **statistic** is an RV with a **sampling distribution**. Sums and averages: use Tool 1. Other statistics (like the max): find the CDF
-
--   **Linear combinations of independent normals are normal**, so $\overline{X}$ is exactly normal for a normal population; otherwise the CLT makes it approximately normal
-
-## Looking ahead to BSTA 551
-
-| Today | Where it shows up in BSTA 551 |
-|-------|-------------------------------|
-| `d*()`, `p*()`, `q*()` | Likelihoods, p-values, and critical values |
-| Joint pdf of a random sample | Likelihood and maximum likelihood estimation |
-| Comparing $2\overline{X}$ and $\frac{n+1}{n}X_{\max}$ | Bias, variance, and choosing the "best" unbiased estimator |
-| $\overline{X}$ exactly normal; $\overline{X}_1 - \overline{X}_2$ | z confidence intervals and two-sample tests |
-| $(n-1)S^2/\sigma^2 \sim \chi^2_{(n-1)}$ and the $t$ preview | Confidence intervals for $\sigma^2$; the $t$ interval and $t$ test |
-| CLT | Large-sample (Wald) confidence intervals and tests |

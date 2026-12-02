@@ -291,12 +291,10 @@ A [**statistic**]{style="color:#E25D3B;"} is any function of $X_1, \ldots, X_n$ 
 
 $$f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n f_X(x_i)$$
 
-## From the joint pdf to the likelihood
+## Probability vs. likelihood
 
 -   Urgent care wait times are $\text{Exponential}(\lambda)$, and we don't know $\lambda$. We observe $n = 5$ wait times (minutes): 4, 12, 7, 15, 9, so $\sum x_i = 47$
 
-::: columns
-::: {.column width="49%"}
 | | **Probability** (this quarter) | **Likelihood** (BSTA 551) |
 |---|-----|-----|
 | Fixed | the parameter $\lambda$ | the data $x_1, \ldots, x_n$ |
@@ -314,12 +312,9 @@ The [**likelihood**]{style="color:#E25D3B;"} is the joint pdf (or pmf) of the sa
 $$L(\lambda) = f_{X_1, \ldots, X_n}(x_1, \ldots, x_n; \lambda) = \prod_{i=1}^n f_X(x_i; \lambda)$$
 :::
 :::::
-:::
 
-::: {.column width="2%"}
-:::
+## The likelihood for our wait times
 
-::: {.column width="49%"}
 For our wait times:
 
 $$L(\lambda) = \prod_{i=1}^5 \lambda e^{-\lambda x_i} = \lambda^5 e^{-\lambda \sum x_i} = \lambda^5 e^{-47\lambda}$$
@@ -333,36 +328,31 @@ $$L(\lambda) = \prod_{i=1}^5 \lambda e^{-\lambda x_i} = \lambda^5 e^{-\lambda \s
 -   $L(0.1) / L(0.3) \approx 50$: our data are about **50 times more likely** if $\lambda = 0.1$ than if $\lambda = 0.3$. A mean wait of 3.3 minutes doesn't fit wait times of 4 to 15 minutes!
 
 -   We **compare** likelihood values. $L(\lambda)$ is **not** a pdf for $\lambda$ (it doesn't integrate to 1)
-:::
-:::
 
-## Maximizing the likelihood {.smaller}
+## Maximizing the likelihood
 
 -   A natural estimate of $\lambda$: the value that makes our data **most likely**, the [**maximum likelihood estimate**]{style="color:#E25D3B;"} (MLE)
 
 ::::::: columns
-::::: {.column width="49%"}
+::::: {.column width="56%"}
 -   Maximize the **log** of $L(\lambda)$: logs turn products into sums, and since $\ln$ is increasing, $\ln L(\lambda)$ peaks at the same $\lambda$ as $L(\lambda)$
 
 $$\ln L(\lambda) = 5 \ln \lambda - 47 \lambda$$
 
--   Set the derivative to 0 (Lesson 6):
+-   Set the derivative to 0 (Lesson 6). It's a maximum, since the second derivative is $-5/\lambda^2 < 0$:
 
 $$\dfrac{d}{d\lambda} \ln L(\lambda) = \dfrac{5}{\lambda} - 47 = 0 \quad \Rightarrow \quad \hat{\lambda} = \dfrac{5}{47} \approx 0.106$$
 
--   It's a maximum: the second derivative is $-5/\lambda^2 < 0$
-
 -   With $n$ wait times, the same steps give $\hat{\lambda} = \dfrac{n}{\sum x_i} = \dfrac{1}{\bar{x}}$: one over the average wait
 
--   BSTA 551 uses this recipe for many models (Lesson 4: maximum likelihood estimation)
 :::::
 
 ::: {.column width="2%"}
 :::
 
-::::: {.column width="49%"}
+::::: {.column width="42%"}
 ```{r}
-#| fig-height: 7
+#| fig-height: 6.5
 #| code-fold: true
 wait_times <- c(4, 12, 7, 15, 9)
 
@@ -378,10 +368,12 @@ tibble(lambda = seq(0.01, 0.4, by = 0.001)) |>
            label = "hat(lambda) == 5/47", parse = TRUE) +
   labs(x = expression(lambda), y = expression(L(lambda)))
 ```
+
+-   BSTA 551 uses this recipe for many models (Lesson 4: maximum likelihood estimation)
 :::::
 :::::::
 
-## Mean and variance of the sample mean {.smaller}
+## Mean and variance of the sample mean
 
 ::::: theorem
 ::: thm-title
@@ -389,9 +381,7 @@ Theorem: Mean and variance of $\overline{X}$
 :::
 
 ::: thm-cont
-If $X_1, \ldots, X_n$ is a random sample from a population with mean $\mu$ and variance $\sigma^2$, then
-
-$$\text{E}(\overline{X}) = \mu \qquad \text{and} \qquad \text{Var}(\overline{X}) = \dfrac{\sigma^2}{n}$$
+If $X_1, \ldots, X_n$ is a random sample from a population with mean $\mu$ and variance $\sigma^2$, then $\ \text{E}(\overline{X}) = \mu \ $ and $\ \text{Var}(\overline{X}) = \dfrac{\sigma^2}{n}$
 :::
 :::::
 
@@ -428,7 +418,7 @@ $$\text{Var}(\overline{X}) = \dfrac{1}{n^2}\sum_{i=1}^n \text{Var}(X_i) = \dfrac
 
 -   Special case: for $X_i \sim \text{Bernoulli}(p)$, the sample proportion $\hat{p} = \overline{X}$ has $\text{E}(\hat{p}) = p$ and $\text{Var}(\hat{p}) = \dfrac{p(1-p)}{n}$
 
-## Estimating the upper limit of a Uniform {.smaller}
+## Estimating the upper limit of a Uniform
 
 ::::: example
 ::: ex-title
@@ -440,9 +430,7 @@ After a lab draw, the clinic promises to call with results some time in the next
 :::
 :::::
 
--   **Tool 2:** $\text{E}(X_i) = \dfrac{\theta}{2}$ and $\text{Var}(X_i) = \dfrac{\theta^2}{12}$
-
--   **Tool 1:**
+-   **Tool 2:** $\text{E}(X_i) = \dfrac{\theta}{2}$ and $\text{Var}(X_i) = \dfrac{\theta^2}{12}$, so by **Tool 1**:
 
 $$\text{E}(2\overline{X}) = \text{E}\left(2 \cdot \dfrac{1}{n}\sum_{i=1}^n X_i\right) = \dfrac{2}{n}\sum_{i=1}^n \text{E}(X_i) = \dfrac{2}{n} \cdot n \cdot \dfrac{\theta}{2} = \theta$$
 
@@ -450,7 +438,7 @@ $$\text{Var}(2\overline{X}) = 4 \cdot \dfrac{\theta^2/12}{n} = \dfrac{\theta^2}{
 
 -   In BSTA 551, an estimator with $\text{E}(\hat{\theta}) = \theta$ is called **unbiased**
 
-## Not every statistic is a sum: the sample maximum {.smaller}
+## Not every statistic is a sum: the sample maximum
 
 -   Another natural guess for $\theta$: the **largest** call-back time we saw, $X_{\max}$. It's not a sum, so we need its **CDF**
 
@@ -466,39 +454,41 @@ $$F_{X_{\max}}(x) = P(X_{\max} \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) \over
 :::
 :::::
 
-::: columns
-::: {.column width="49%"}
 For $\text{Uniform}(0, \theta)$: $F_X(x) = \dfrac{x}{\theta}$, so
 
 $$F_{X_{\max}}(x) = \left(\dfrac{x}{\theta}\right)^n \quad \Rightarrow \quad f_{X_{\max}}(x) = \dfrac{n x^{n-1}}{\theta^n}$$
 
 for $0 \leq x \leq \theta$ (pdf = derivative of the CDF)
-:::
-
-::: {.column width="2%"}
-:::
-
-::: {.column width="49%"}
-$$\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx = \dfrac{n}{\theta^n} \cdot \dfrac{\theta^{n+1}}{n+1} = \dfrac{n}{n+1}\theta$$
-
--   Always a bit **below** $\theta$. Fix: $\hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}$ has $\text{E}(\hat{\theta}_2) = \theta$
-:::
-:::
 
 -   Same idea for the minimum: $P(X_{\min} > x) = \big[1 - F_X(x)\big]^n$, like the minimum of exponentials in Lesson 13
 
-## How do we pick a good estimator? {.smaller}
+## Expected value of the sample maximum
 
--   For the call-back times in Example 4, we now have **two** estimators of $\theta$: $\quad \hat{\theta}_1 = 2\overline{X} \quad$ and $\quad \hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}$
+-   From the pdf of $X_{\max}$ for $\text{Uniform}(0, \theta)$ and the definition of expected value (Tool 1):
+
+$$\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx = \dfrac{n}{\theta^n} \cdot \dfrac{\theta^{n+1}}{n+1} = \dfrac{n}{n+1}\theta$$
+
+-   Always a bit **below** $\theta$. Fix: $\hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}$ has $\text{E}(\hat{\theta}_2) = \theta$
+
+## How do we pick a good estimator?
+
+-   For the call-back times in Example 4, we have **two** estimators of $\theta$: $\ \hat{\theta}_1 = 2\overline{X}\ $ and $\ \hat{\theta}_2 = \frac{n+1}{n} X_{\max}$
 
 ::::::: columns
-::::: {.column width="49%"}
+::::: {.column width="38%"}
 **Step 1: Is it right on average?**
 
 -   An estimator is [**unbiased**]{style="color:#E25D3B;"} if $\text{E}(\hat{\theta}) = \theta$
 -   Both pass: $\text{E}(\hat{\theta}_1) = \theta$ and $\text{E}(\hat{\theta}_2) = \theta$
 -   So unbiasedness alone can't choose between them
 
+-   BSTA 551: the unbiased estimator with the smallest variance is the **minimum variance unbiased estimator**. And if we allow a little bias, we compare **mean squared error**
+:::::
+
+::: {.column width="2%"}
+:::
+
+::::: {.column width="60%"}
 **Step 2: Among unbiased estimators, which varies less?**
 
 -   Smaller variance means the estimate from **our one sample** is likely to be closer to $\theta$
@@ -509,13 +499,15 @@ $$\text{Var}(\hat{\theta}_1) = \dfrac{\theta^2}{3n} \qquad \text{Var}(\hat{\thet
 
 -   For $n = 5$ and $\theta = 60$: $240$ vs. $102.9$. Since $n + 2 > 3$ for $n > 1$, $\hat{\theta}_2$ wins for **every** sample size above 1
 
--   BSTA 551: the unbiased estimator with the smallest variance is the **minimum variance unbiased estimator**. And if we allow a little bias, we compare **mean squared error**
 :::::
+:::::::
 
-::: {.column width="2%"}
-:::
+## Checking with a simulation
 
-::::: {.column width="49%"}
+-   10,000 simulated samples of $n = 5$ call-back times with $\theta = 60$, and both estimators computed from each sample
+
+::::::: columns
+::::: {.column width="52%"}
 ```{r}
 #| fig-height: 5.5
 #| code-fold: true
@@ -547,14 +539,28 @@ unif_stats |>
        fill = NULL) +
   theme(legend.position = "top")
 ```
+:::::
 
+::: {.column width="2%"}
+:::
+
+::::: {.column width="46%"}
 ```{r}
 unif_stats |>
-  summarise(across(c(theta_hat_1, theta_hat_2), # <1>
-                   list(mean = mean, var = var)))
+  summarise(
+    mean_1 = mean(theta_hat_1), # <1>
+    var_1 = var(theta_hat_1),
+    mean_2 = mean(theta_hat_2), # <2>
+    var_2 = var(theta_hat_2)
+  )
 ```
 
-1.  Mean and variance of each estimator across the 10,000 simulated samples. Compare with $\theta = 60$, $240$, and $102.9$.
+1.  $\hat{\theta}_1 = 2\overline{X}$ across the 10,000 samples. Compare with $\theta = 60$ and $\text{Var}(\hat{\theta}_1) = 240$.
+2.  $\hat{\theta}_2 = \frac{n+1}{n}X_{\max}$. Compare with $\theta = 60$ and $\text{Var}(\hat{\theta}_2) = 102.9$.
+
+-   Both are centered at $\theta = 60$ (unbiased)
+
+-   $\hat{\theta}_2$ is packed much more tightly around 60: **less than half** the variance of $\hat{\theta}_1$
 :::::
 :::::::
 
@@ -574,7 +580,7 @@ unif_stats |>
 6.  Explain when $\overline{X}$ is **exactly** normal, when it is **approximately** normal (CLT), and what happens to it as $n$ grows (LLN)
 :::
 
-## Sums of independent normal RVs are normal {.smaller}
+## Sums of independent normal RVs are normal
 
 -   Lesson 17 (CLT): for **large** $n$, $\overline{X}$ is **approximately** normal, whatever the population. If the population is **normal**, we can do better:
 
@@ -591,6 +597,8 @@ $$a_1X_1 + \cdots + a_nX_n + b \sim \text{Normal}\left(\sum_{i=1}^n a_i\mu_i + b
 :::::
 
 -   Mean and variance: **Tool 1**. The new part: the **shape stays normal** (like "sums of independent Poissons are Poisson")
+
+## Two results we'll use over and over
 
 ::: columns
 ::: {.column width="49%"}
@@ -624,10 +632,8 @@ The variances **add**, even though we subtract!
 :::
 :::
 
-## The sample variance: unbiased, and connected to chi-squared {.smaller}
+## The sample variance is unbiased for $\sigma^2$
 
-::: columns
-::: {.column width="49%"}
 ::::: proof1
 ::: proof-title
 $\text{E}(S^2) = \sigma^2$ (Tool 1: the variance shortcut)
@@ -645,13 +651,11 @@ $$\text{E}\left(\sum_{i=1}^n (X_i - \overline{X})^2\right) = n(\sigma^2 + \mu^2)
 Divide by $n - 1$: $\text{E}(S^2) = \sigma^2$ $\checkmark$. That's why we divide by $n - 1$!
 :::
 :::::
-:::
 
-::: {.column width="2%"}
-:::
+## The sample variance and the chi-squared distribution
 
-::: {.column width="49%"}
-
+::::::: columns
+::::: {.column width="49%"}
 ::::: fact
 ::: fact-title
 Fact (proof in BSTA 551)
@@ -664,9 +668,14 @@ $$\dfrac{(n-1)S^2}{\sigma^2} \sim \chi^2_{(n-1)}$$
 :::::
 
 -   Lesson 13: $\chi^2_{(n)}$ is a sum of $n$ squared standard normals. Replacing $\mu$ with $\overline{X}$ costs one degree of freedom
+:::::
 
+::: {.column width="2%"}
+:::
+
+::::: {.column width="49%"}
 ```{r}
-#| fig-height: 4.2
+#| fig-height: 6.5
 #| code-fold: true
 set.seed(1202)
 tibble(sample = rep(1:reps, each = 9)) |>
@@ -681,8 +690,8 @@ tibble(sample = rep(1:reps, each = 9)) |>
   labs(x = expression((n - 1) * S^2 / sigma^2), y = "Density",
        subtitle = "n = 9, with the chi-squared(8) pdf")
 ```
-:::
-:::
+:::::
+:::::::
 
 ## Looking ahead: what if we don't know $\sigma$?
 
@@ -728,10 +737,10 @@ t_stats |>
 :::::
 :::::::
 
-## The Law of Large Numbers vs. the CLT {.smaller}
+## The Law of Large Numbers vs. the CLT
 
 ::::::: columns
-::::: {.column width="49%"}
+::::: {.column width="60%"}
 ::::: theorem
 ::: thm-title
 Law of Large Numbers (informal)
@@ -749,17 +758,16 @@ $$P\big(|\overline{X}_n - \mu| > \epsilon\big) \to 0 \quad \text{as } n \to \inf
 
 -   **LLN:** $\overline{X}$ **collapses** onto $\mu$ (where it ends up)
 
--   **CLT:** standardize $\frac{\overline{X} - \mu}{\sigma/\sqrt{n}}$ and the **shape** is Normal (how it varies around $\mu$)
+-   **CLT:** standardize $(\overline{X} - \mu)/(\sigma/\sqrt{n})$ and the **shape** is Normal (how it varies around $\mu$)
 
--   In BSTA 551: an estimator that closes in on the parameter is **consistent** (LLN); the CLT gives large-sample confidence intervals and tests
 :::::
 
 ::: {.column width="2%"}
 :::
 
-::::: {.column width="49%"}
+::::: {.column width="38%"}
 ```{r}
-#| fig-height: 8.5
+#| fig-height: 7.5
 #| code-fold: true
 set.seed(1202)
 
@@ -783,6 +791,8 @@ expand_grid(
   labs(x = expression(bar(X)), y = "Density",
        title = "Sample means of Exponential wait times")
 ```
+
+-   In BSTA 551: an estimator that closes in on the parameter is **consistent** (LLN); the CLT gives large-sample confidence intervals and tests
 :::::
 :::::::
 

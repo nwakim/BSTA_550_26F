@@ -212,7 +212,7 @@ $\quad$ which means $f_{X|Y}(x|y) = f_X(x)$
 
 -   Two ways we use them: **build** a joint distribution from independent pieces (multiply), or **condition** on what we know (divide)
 
-## Tool 4: Simulation, our universal check
+## Tool 4: Simulation, our universal check {.smaller}
 
 -   The recipe from Lesson 14: [**simulate, transform, summarize**]{style="color:#E25D3B;"}
 
@@ -225,10 +225,10 @@ $\quad$ which means $f_{X|Y}(x|y) = f_X(x)$
 | A quantile | $x$ with $F_X(x) = p$ | `x = r*()` | `quantile(x, p)` |
 | Independent RVs | $f_{X,Y}(x, y) = f_X(x)f_Y(y)$ | a separate `r*()` column for each RV | any of the above |
 | A conditional probability | $P(A \mid B)$ | simulate everything | `filter(B)`, then `mean(A)` |
+| A sampling distribution | the distribution of a statistic, like $\overline{X}$ | `reps` samples of size $n$: `rep(1:reps, each = n)` | `group_by(sample)`, then `summarise()` the statistic |
 
 -   The more simulations (`reps`), the closer the summary is to the exact answer
 
--   **Next:** in statistics, each simulation is a whole **sample** of $n$ values, so we add one more layer: `group_by(sample)`
 
 # Learning Objectives
 
@@ -289,42 +289,92 @@ A [**statistic**]{style="color:#E25D3B;"} is any function of $X_1, \ldots, X_n$ 
 
 $$f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n f_X(x_i)$$
 
-## Looking ahead: the joint pdf becomes the likelihood {.smaller}
+## From the joint pdf to the likelihood {.smaller}
 
--   Urgent care wait times are $\text{Exponential}(\lambda)$. For a random sample of $n$ patients, the joint pdf is
+-   Urgent care wait times are $\text{Exponential}(\lambda)$, and we don't know $\lambda$. We observe $n = 5$ wait times (minutes): 4, 12, 7, 15, 9, so $\sum x_i = 47$
 
-$$f_{X_1, \ldots, X_n}(x_1, \ldots, x_n) = \prod_{i=1}^n \lambda e^{-\lambda x_i} = \lambda^n e^{-\lambda \sum_{i=1}^n x_i}$$
+::: columns
+::: {.column width="49%"}
+| | **Probability** (this quarter) | **Likelihood** (BSTA 551) |
+|---|---|---|
+| Fixed | the parameter $\lambda$ | the data $x_1, \ldots, x_n$ |
+| Varies | the data | the parameter $\lambda$ |
+| Question | If $\lambda = 0.1$, how likely are different wait times? | We saw these wait times. Which $\lambda$ makes them most likely? |
 
-::::::: columns
-::::: {.column width="48%"}
--   We observe 5 wait times (minutes): 4, 12, 7, 15, 9, so $\sum x_i = 47$
-
--   Plug in the data and treat the joint pdf as a function of the **unknown** $\lambda$: $\quad \lambda^5 e^{-47\lambda}$
-
--   The $\lambda$ that makes our data **most likely** is $1/\bar{x} = 5/47 \approx 0.106$ (dashed line)
-
--   In BSTA 551, this is the **likelihood** and the **maximum likelihood estimate**
-:::::
-
-::: {.column width="4%"}
+::::: definition
+::: def-title
+Likelihood function
 :::
 
-::::: {.column width="48%"}
+::: def-cont
+The [**likelihood**]{style="color:#E25D3B;"} is the joint pdf (or pmf) of the sample, with the observed data plugged in, viewed as a function of the parameter:
+
+$$L(\lambda) = f_{X_1, \ldots, X_n}(x_1, \ldots, x_n; \lambda) = \prod_{i=1}^n f_X(x_i; \lambda)$$
+:::
+:::::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="49%"}
+For our wait times:
+
+$$L(\lambda) = \prod_{i=1}^5 \lambda e^{-\lambda x_i} = \lambda^5 e^{-\lambda \sum x_i} = \lambda^5 e^{-47\lambda}$$
+
+| $\lambda$ | Mean wait $1/\lambda$ | $L(\lambda)$ |
+|:---:|:---:|:---:|
+| 0.05 | 20 min | $2.98 \times 10^{-8}$ |
+| 0.10 | 10 min | $9.10 \times 10^{-8}$ |
+| 0.30 | 3.3 min | $0.18 \times 10^{-8}$ |
+
+-   $L(0.1) / L(0.3) \approx 50$: our data are about **50 times more likely** if $\lambda = 0.1$ than if $\lambda = 0.3$. A mean wait of 3.3 minutes doesn't fit wait times of 4 to 15 minutes!
+
+-   We **compare** likelihood values. $L(\lambda)$ is **not** a pdf for $\lambda$ (it doesn't integrate to 1)
+:::
+:::
+
+## Maximizing the likelihood {.smaller}
+
+-   A natural estimate of $\lambda$: the value that makes our data **most likely**, the [**maximum likelihood estimate**]{style="color:#E25D3B;"} (MLE)
+
+::::::: columns
+::::: {.column width="49%"}
+-   Maximize the **log** of $L(\lambda)$: logs turn products into sums, and since $\ln$ is increasing, $\ln L(\lambda)$ peaks at the same $\lambda$ as $L(\lambda)$
+
+$$\ln L(\lambda) = 5 \ln \lambda - 47 \lambda$$
+
+-   Set the derivative to 0 (Lesson 6):
+
+$$\dfrac{d}{d\lambda} \ln L(\lambda) = \dfrac{5}{\lambda} - 47 = 0 \quad \Rightarrow \quad \hat{\lambda} = \dfrac{5}{47} \approx 0.106$$
+
+-   It's a maximum: the second derivative is $-5/\lambda^2 < 0$
+
+-   With $n$ wait times, the same steps give $\hat{\lambda} = \dfrac{n}{\sum x_i} = \dfrac{1}{\bar{x}}$: one over the average wait
+
+-   BSTA 551 uses this recipe for many models (Lesson 4: maximum likelihood estimation)
+:::::
+
+::: {.column width="2%"}
+:::
+
+::::: {.column width="49%"}
 ```{r}
-#| fig-height: 6.5
+#| fig-height: 7
 #| code-fold: true
 wait_times <- c(4, 12, 7, 15, 9)
 
 tibble(lambda = seq(0.01, 0.4, by = 0.001)) |>
   mutate(
-    joint_pdf = lambda^5 * exp(-lambda * sum(wait_times))
+    likelihood = lambda^5 * exp(-lambda * sum(wait_times))
   ) |>
-  ggplot(aes(x = lambda, y = joint_pdf)) +
+  ggplot(aes(x = lambda, y = likelihood)) +
   geom_line(linewidth = 1.5, color = "#29abe0") +
   geom_vline(xintercept = 1 / mean(wait_times),
              linetype = "dashed", color = "#E89543", linewidth = 1.2) +
-  labs(x = expression(lambda),
-       y = "Joint pdf at the observed data")
+  annotate("text", x = 0.12, y = 9.6e-8, hjust = 0, size = 8,
+           label = "hat(lambda) == 5/47", parse = TRUE) +
+  labs(x = expression(lambda), y = expression(L(lambda)))
 ```
 :::::
 :::::::
@@ -396,69 +446,6 @@ $$\text{E}(2\overline{X}) = 2 \cdot \dfrac{\theta}{2} = \theta \qquad \qquad \te
 
 -   In BSTA 551, an estimator with $\text{E}(\hat{\theta}) = \theta$ is called **unbiased**
 
-## Simulating a sampling distribution: two layers {.smaller}
-
-::::::: columns
-::::: {.column width="49%"}
-1.  **Simulate one sample:** draw $n$ values
-2.  **Summarize the sample:** compute the statistic
-3.  **Repeat** steps 1-2 for `reps` samples
-4.  **Summarize the statistics:** the `reps` values approximate the sampling distribution
-
-```{r}
-set.seed(1202)
-reps <- 10000
-theta <- 60 # <1>
-n_unif <- 5 # <2>
-
-unif_stats <- tibble(
-  sample = rep(1:reps, each = n_unif) # <3>
-) |>
-  mutate(x = runif(n(), min = 0, max = theta)) |> # <4>
-  group_by(sample) |> # <5>
-  summarise(
-    xbar = mean(x),
-    x_max = max(x) # <6>
-  ) |>
-  mutate(theta_hat_1 = 2 * xbar) # <7>
-```
-
-1.  The "unknown" $\theta$. We pick it so we can check our answers.
-2.  The sample size $n$. We call it `n_unif` so it doesn't get confused with the R function `n()`.
-3.  Sample IDs `1, 1, 1, 1, 1, 2, 2, ...`: one row for each draw in each sample.
-4.  One call-back time for every row.
-5.  Everything after this happens separately for each sample.
-6.  The sample maximum (we'll use it soon).
-7.  One value of $\hat{\theta}_1 = 2\overline{X}$ per sample.
-:::::
-
-::: {.column width="2%"}
-:::
-
-::::: {.column width="49%"}
-```{r}
-unif_stats |>
-  summarise(
-    mean_theta_hat_1 = mean(theta_hat_1), # <1>
-    var_theta_hat_1 = var(theta_hat_1) # <2>
-  )
-```
-
-1.  Compare with $\theta = 60$.
-2.  Compare with $\theta^2 / (3n) = 3600/15 = 240$.
-
-```{r}
-#| fig-height: 5
-#| code-fold: true
-ggplot(unif_stats, aes(x = theta_hat_1)) +
-  geom_histogram(bins = 50, fill = "#29abe0", color = "white") +
-  geom_vline(xintercept = theta, color = "#E89543", linewidth = 1.5) +
-  labs(x = expression(hat(theta)[1] == 2 * bar(X)),
-       y = "Number of samples")
-```
-:::::
-:::::::
-
 ## Not every statistic is a sum: the sample maximum {.smaller}
 
 -   Another natural guess for $\theta$: the **largest** call-back time we saw, $X_{\max}$. It's not a sum, so we need its **CDF**
@@ -496,31 +483,29 @@ $$\text{E}(X_{\max}) = \int_0^\theta x \cdot \dfrac{n x^{n-1}}{\theta^n} \, dx =
 
 -   Same idea for the minimum: $P(X_{\min} > x) = \big[1 - F_X(x)\big]^n$, like the minimum of exponentials in Lesson 13
 
-## Which estimator is better? {.smaller}
+## How do we pick a good estimator? {.smaller}
+
+-   For the call-back times in Example 4, we now have **two** estimators of $\theta$: $\quad \hat{\theta}_1 = 2\overline{X} \quad$ and $\quad \hat{\theta}_2 = \dfrac{n+1}{n} X_{\max}$
 
 ::::::: columns
 ::::: {.column width="49%"}
-```{r}
-unif_stats <- unif_stats |>
-  mutate(theta_hat_2 = (n_unif + 1) / n_unif * x_max)
+**Step 1: Is it right on average?**
 
-unif_stats |>
-  summarise(
-    mean_x_max = mean(x_max), # <1>
-    mean_theta_hat_2 = mean(theta_hat_2), # <2>
-    var_theta_hat_1 = var(theta_hat_1), # <3>
-    var_theta_hat_2 = var(theta_hat_2) # <4>
-  )
-```
+-   An estimator is [**unbiased**]{style="color:#E25D3B;"} if $\text{E}(\hat{\theta}) = \theta$
+-   Both pass: $\text{E}(\hat{\theta}_1) = \theta$ and $\text{E}(\hat{\theta}_2) = \theta$
+-   So unbiasedness alone can't choose between them
 
-1.  Compare with $\text{E}(X_{\max}) = \frac{5}{6} \cdot 60 = 50$.
-2.  Compare with $\theta = 60$.
-3.  Compare with $\theta^2 / (3n) = 240$.
-4.  Same steps with $x^2$ give $\text{Var}(\hat{\theta}_2) = \theta^2 / (n(n+2)) = 3600/35 \approx 102.9$.
+**Step 2: Among unbiased estimators, which varies less?**
 
--   Both estimators are centered at $\theta = 60$, but $\hat{\theta}_2$ has **less than half** the variance
+-   Smaller variance means the estimate from **our one sample** is likely to be closer to $\theta$
 
--   Comparing estimators like this is how BSTA 551 starts
+$$\text{Var}(\hat{\theta}_1) = \dfrac{\theta^2}{3n} \qquad \text{Var}(\hat{\theta}_2) = \dfrac{\theta^2}{n(n+2)}$$
+
+($\text{Var}(\hat{\theta}_2)$ uses the same steps as $\text{E}(X_{\max})$, with $x^2$)
+
+-   For $n = 5$ and $\theta = 60$: $240$ vs. $102.9$. Since $n + 2 > 3$ for $n > 1$, $\hat{\theta}_2$ wins for **every** sample size above 1
+
+-   BSTA 551: the unbiased estimator with the smallest variance is the **minimum variance unbiased estimator**. And if we allow a little bias, we compare **mean squared error**
 :::::
 
 ::: {.column width="2%"}
@@ -528,8 +513,21 @@ unif_stats |>
 
 ::::: {.column width="49%"}
 ```{r}
-#| fig-height: 6.5
+#| fig-height: 5.5
 #| code-fold: true
+set.seed(1202)
+reps <- 10000
+theta <- 60
+n_unif <- 5
+
+unif_stats <- tibble(sample = rep(1:reps, each = n_unif)) |>
+  mutate(x = runif(n(), min = 0, max = theta)) |>
+  group_by(sample) |>
+  summarise(
+    theta_hat_1 = 2 * mean(x),
+    theta_hat_2 = (n_unif + 1) / n_unif * max(x)
+  )
+
 unif_stats |>
   pivot_longer(c(theta_hat_1, theta_hat_2),
                names_to = "estimator", values_to = "estimate") |>
@@ -539,11 +537,20 @@ unif_stats |>
   geom_vline(xintercept = theta, linewidth = 1.5) +
   scale_fill_manual(
     values = c("#29abe0", "#E89543"),
-    labels = c(expression(2 * bar(X)),
-               expression(frac(n + 1, n) * X[max]))) +
-  labs(x = "Estimate of theta", y = "Number of samples", fill = NULL) +
+    labels = c(expression(hat(theta)[1] == 2 * bar(X)),
+               expression(hat(theta)[2] == frac(n + 1, n) * X[max]))) +
+  labs(x = expression("Estimate of " * theta), y = "Number of samples",
+       fill = NULL) +
   theme(legend.position = "top")
 ```
+
+```{r}
+unif_stats |>
+  summarise(across(c(theta_hat_1, theta_hat_2), # <1>
+                   list(mean = mean, var = var)))
+```
+
+1.  Mean and variance of each estimator across the 10,000 simulated samples. Compare with $\theta = 60$, $240$, and $102.9$.
 :::::
 :::::::
 

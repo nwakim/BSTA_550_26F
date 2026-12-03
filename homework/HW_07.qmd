@@ -1,50 +1,620 @@
 ---
 title: "Homework 7 (Optional)"
 subtitle: "BSTA 550"
-description: "Due: `r library(here); source(here('class_dates.R')); hw7 %>% format('%m/%d')` at 11pm"
+author: "Your name here"
 date-modified: "today"
-format: 
+format:
   html:
-    link-external-newwindow: true
     toc: true
-  pdf: default 
-editor_options: 
+    embed-resources: true
+    link-external-newwindow: true
+  typst:
+    toc: true
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 1in
+editor_options:
   chunk_output_type: console
 ---
 
+<!--
+HOW TO USE THIS FILE
+- Put your name in the "author" line at the very top.
+- Type your answers after each "Answer:" line.
+- Put R code inside the gray code chunks (between ```{r} and ```).
+- You don't need to change anything between the --- lines at the top (YAML)
+  or any line starting with :::
+- Click the arrow next to "Render" and choose "Render HTML" or
+  "Render Typst" (Typst makes a PDF). Submit that file.
+-->
+
+```{r}
+#| label: "setup"
+#| include: false
+
+knitr::opts_chunk$set(echo = TRUE)
+
+# Uses the course date file when it's available;
+# otherwise falls back to the due date below.
+if (requireNamespace("here", quietly = TRUE) &&
+    file.exists(here::here("class_dates.R"))) {
+  source(here::here("class_dates.R"))
+} else {
+  hw7 <- as.Date("2026-12-10")
+}
+```
+
+::: {.callout-tip appearance="minimal"}
+**Due `r format(hw7, "%m/%d")` at 11pm**
+:::
+
+## Assignment information
+
 ### Lessons covered
 
--   Lesson 18: Moment Generating Functions
+-   Lesson 17: Central limit theorem
+-   Lesson 18: Your probability toolkit and sampling distributions
 
-## Directions
+### Directions
 
-**Please turn in this homework on Sakai.** Please submit your homework in pdf or html format.
+**This homework is optional.** If you choose to do it, please turn it in on Brightspace. Please submit your homework as a pdf or html file. You can type your work in this file and render it, or submit a single file with photos of your written work or any other method that can be turned into a pdf. Please let me know if you prefer to submit a physical copy.
 
-You can type your work on your computer or submit a photo of your written work or any other method that can be turned into a pdf. The Adobe Scan phone app is an easy way to scan photos and compile into a PDF. Please let me know if you greatly prefer to submit a physical copy. We can work out another way for you to turn in homework.
+**Get the .qmd file:** You can download this homework as a `.qmd` file from [GitHub](https://github.com/nwakim/BSTA_550_26F/blob/main/homework/HW_07.qmd). On that page, click the download button ("Download raw file") near the top right of the file.
 
 *You must show all of your work to receive credit.*
 
 Extra problems do not need to be turned in!
 
+::: {.callout-warning collapse="false"}
+#### If you are editing this file to turn in
+
+If you are editing this `.qmd` file, then you will see a section right below the YAML called "HOW TO USE THIS FILE." Please follow those instructions to make sure you are not deleting essential parts of this file. When you render, that section will not show up.
+:::
+
+::: {.callout-note collapse="false"}
+#### AI Use Statement
+
+**Using AI is not required in this class.** If you *did* use an AI tool (ChatGPT, Claude, Copilot, Gemini, an RStudio assistant, etc.) on this homework, add a brief AI Use Statement at the very top of your submission. Include:
+
+-   **Which tool(s)** you used
+-   **What for** (a sentence or two, with question numbers)
+-   **Where** it contributed to any written interpretations (if at all)
+-   *You do NOT need to link your conversation.*
+
+For example:
+
+> *AI Use Statement: Claude was used to explain an error message in Question 3. All statistical reasoning, code review, and conclusions are my own.*
+
+OR
+
+> *AI Use Statement: AI was not used in this assignment.*
+
+Before using AI, check the table of allowed uses in the [Generative AI Policy](https://nwakim.github.io/BSTA_550_26F/syllabus.html#generative-ai-policy). For homework, AI can help you *understand* (explain an error or a concept, check an answer you already worked out, give feedback on your own writing), but it should not do the problem for you. A half-finished answer that shows your thinking is always better than a polished one from AI!
+:::
+
 ## Questions
 
-1.  Let $R_X(t)=\ln(M_X(t))$. Show that $\text{Var}(X)=R''_X(0)$.
+**Load packages.** This chunk is done for you. Run it before any of the R code below.
 
-2.  The mgf for a Gamma distribution is $M_X(t)=\frac{1}{(1-t/\lambda)^r}$. Use the mgf of an Exponential distribution (from #43.9), to show that the sum of $n$ i.i.d. Exponential($\lambda)$ random variables has a Gamma($r,\lambda$) distribution.
+```{r}
+#| label: "load-packages"
+#| message: false
 
-### Extra problems
+library(tidyverse)
+```
 
-3.  Using mgf's, show that the sum of $n$ i.i.d. Chi Square random variables with one degree of freedom ($\chi^2_{(1)}$) r.v.'s has a Chi Square with $n$ degrees of freedom ($\chi^2_{(n)}$) distribution.
+Questions 1–3 practice the Law of Large Numbers and the Central Limit Theorem (Lesson 17). Questions 4 and 5 practice random samples and sampling distributions (Lesson 18). Questions 2 and 5 revisit setups from Homework 5, so you can reuse your answers from there.
 
-    *Hint:* First, look up the pdf of a $\chi^2_{(n)}$. This is a special case of the Gamma distribution with what parameters? Based on that and the information from \# 2 above, you can determine what the mgf of a $\chi^2_{(n)}$ is, which will help you determine whether the mgf of the sum of $n$ i.i.d. $\chi^2_{(1)}$ r.v.'s has a $\chi^2_{(n)}$ distribution.
+### 1. Hospital length of stay
 
-4.  Use the mgf of a Poisson distribution to find the mgf of the following distributions. If the mgf is that of a common named distribution, then name the distribution and state its parameter(s).
+Suppose that for adults admitted to a hospital, the length of stay has mean $\mu = 4.5$ days and standard deviation $\sigma = 3$ days. We don't know the distribution of length of stay, but it is right-skewed: most stays are a few days long, and a few are much longer.
 
-    1.  The distribution of $\sum_{i=1}^nX_i$, if $X_i\sim$Poisson$(\lambda_i)$ and are independent.
+#### Part a
 
-    2.  The distribution of $\sum_{i=1}^3X_i$, if $X_i\sim$Poisson$(\lambda)$ and are independent (i.i.d. in this case).
+A researcher takes a random sample of 36 patients. Let $\overline{X}$ be their average length of stay. Find $\mathbb{E}[\overline{X}]$, $Var(\overline{X})$, and $SD(\overline{X})$. Then use the CLT to give the approximate distribution of $\overline{X}$.
 
-    3.  The distribution of $3X$, if $X\sim$Poisson$(\lambda)$.
+-   *Hint:* See "Extension of the CLT" (Corollary 1) in Lesson 17, or "Mean and variance of the sample mean" in Lesson 18.
 
-    4.  Why are the answers to (b) and (c) different?
+***Answer:***
 
+#### Part b
+
+Find the approximate probability that the average length of stay for the 36 patients is more than 5 days, $P(\overline{X} > 5)$.
+
+-   *Hint:* Use `pnorm()` with the mean and SD of $\overline{X}$ from Part a, like Lesson 17, Example 1. `lower.tail = FALSE` gives the upper tail.
+
+***Answer:***
+
+```{r}
+#| label: "q1b-pnorm"
+
+# Your code here
+
+```
+
+#### Part c
+
+Find the approximate probability that the average length of stay for the 36 patients is more than 1 day away from the mean, $P(|\overline{X} - 4.5| > 1)$.
+
+-   *Hint:* "More than 1 day away" means $\overline{X} < 3.5$ or $\overline{X} > 5.5$. The Normal is symmetric, so you can double one tail (Lesson 17, Example 1).
+
+***Answer:***
+
+```{r}
+#| label: "q1c-pnorm"
+
+# Your code here
+
+```
+
+#### Part d
+
+Can you find the probability that a *single* patient's stay is more than 5 days? Why or why not?
+
+***Answer:***
+
+#### Part e
+
+How many patients would the researcher need so that $SD(\overline{X}) = 0.25$ days, half of the SD in Part a?
+
+***Answer:***
+
+### 2. Asthma ER visits (revisited)
+
+In Homeworks 4 and 5, the number of ER visits for asthma in a year, $X$, for an adult with asthma had the pmf below, with $\mathbb{E}[X] = 0.75$ and $Var(X) = 0.7875$.
+
+| $x$ | 0 | 1 | 2 | 3 |
+|:---:|:---:|:---:|:---:|:---:|
+| $p_X(x)$ | 0.50 | 0.30 | 0.15 | 0.05 |
+
+This pmf is skewed: half of adults have no visits at all. Let $\overline{X}$ be the average number of ER visits in a random sample of $n = 50$ adults with asthma.
+
+#### Part a
+
+Find $\mathbb{E}[\overline{X}]$, $Var(\overline{X})$, and $SD(\overline{X})$. Then use the CLT to give the approximate distribution of $\overline{X}$.
+
+***Answer:***
+
+#### Part b
+
+Use the CLT to find the approximate probability that the 50 adults average more than 0.95 ER visits, $P(\overline{X} > 0.95)$.
+
+***Answer:***
+
+```{r}
+#| label: "q2b-pnorm"
+
+# Your code here
+
+```
+
+#### Part c
+
+Simulate 10,000 samples of 50 adults to check your answers to Parts a and b.
+
+**Step 1: Set up.** This chunk is done for you. Run it before the others.
+
+```{r}
+#| label: "q2c-setup"
+
+set.seed(1717)    # so you get the same "random" adults each time
+reps <- 10000     # number of simulated samples
+n_adults <- 50    # adults in each sample
+visit_probs <- c(0.50, 0.30, 0.15, 0.05)
+```
+
+**Step 2: Simulate.** Simulate the number of ER visits for each adult in each sample.
+
+-   *Hint:* Follow "Seeing the CLT: simulate" in Lesson 17. Start with `expand_grid(sim = 1:reps, adult = 1:n_adults)`, then use `mutate()` to make a column `visits` with `sample(0:3, size = n(), replace = TRUE, prob = visit_probs)`, like Lesson 10, Example 2 (the not-so-fair die). Here `n()` is the number of rows, so each adult gets their own number of visits. Try `reps <- 5` first and print the table to see what it looks like.
+
+***Answer:***
+
+```{r}
+#| label: "q2c-simulate"
+
+# Your code here
+
+```
+
+**Step 3: Find $\overline{X}$ for each sample.**
+
+-   *Hint:* Use `group_by(sim)` and `summarise(xbar = mean(visits))`. Each row of the new table is one simulated value of $\overline{X}$.
+
+***Answer:***
+
+```{r}
+#| label: "q2c-xbar"
+
+# Your code here
+
+```
+
+**Step 4: Summarize.** Find the mean and SD of your simulated $\overline{X}$ values, and approximate $P(\overline{X} > 0.95)$.
+
+-   *Hint:* Follow "Seeing the CLT: summarize" in Lesson 17: use `summarise()` with `mean(xbar)`, `sd(xbar)`, and `mean(xbar > 0.95)`.
+
+***Answer:***
+
+```{r}
+#| label: "q2c-summarize"
+
+# Your code here
+
+```
+
+**Step 5: Plot.** Make a histogram (scaled like a pdf) of your simulated $\overline{X}$ values, and add the Normal pdf from Part a as a red line.
+
+-   *Hint:* Follow the plot code in "Seeing the CLT: summarize" in Lesson 17: `geom_histogram(aes(y = after_stat(density)), binwidth = 0.06, boundary = 0.01)` and `geom_function(fun = function(x) dnorm(x, mean = ..., sd = ...), color = "red")`, with the mean and SD of $\overline{X}$ from Part a.
+
+***Answer:***
+
+```{r}
+#| label: "q2c-plot"
+
+# Your code here
+
+```
+
+Are your simulated mean, SD, and probability close to your answers in Parts a and b? Does the red curve fit the histogram? (They do not need to match exactly!)
+
+***Answer:***
+
+#### Part d
+
+Now suppose we only sample $n = 2$ adults. Repeat your simulation in Part c with `n_adults <- 2` (the setup is done for you below). Then use the CLT to find $P(\overline{X} > 0.95)$ with $n = 2$, and compare it with your simulated answer. Make the histogram again (use `binwidth = 0.5, boundary = 0.25`). Does the CLT work well here? Why or why not?
+
+-   *Hint:* Follow "Seeing the CLT: sensitivity analysis" in Lesson 17. You can copy your code from Part c: only `n_adults` changes. Remember that $SD(\overline{X})$ changes too!
+
+***Answer:***
+
+```{r}
+#| label: "q2d-setup"
+
+set.seed(1818)
+reps <- 10000
+n_adults <- 2
+
+# Your code here
+
+```
+
+#### Part e
+
+The Law of Large Numbers (LLN) says $\overline{X}_n \xrightarrow{P} 0.75$. Use the CLT to find $P(|\overline{X}_n - 0.75| > 0.1)$ for samples of $n$ = 50, 200, and 800 adults. What happens to this probability as $n$ grows? How does this show the LLN?
+
+-   *Hint:* Save the three sample sizes with `n_sample <- c(50, 200, 800)`, like Lesson 17, Example 3, Part 4. R works on all three at once, so `sd = sqrt(0.7875 / n_sample)` gives three SDs. Then double one tail, like Question 1, Part c.
+
+***Answer:***
+
+```{r}
+#| label: "q2e-lln"
+
+# Your code here
+
+```
+
+### 3. Normal vs. Poisson approximations
+
+#### Part a
+
+Suppose that 40% of adults at a large clinic have hypertension. A random sample of 200 adults from the clinic is chosen, and $X$ is the number of them with hypertension. What is the distribution of $X$ (with its parameters)? Find $\mathbb{E}[X]$ and $SD(X)$. Check the rules of thumb for the Normal and Poisson approximations: which approximation should we use?
+
+-   *Hint:* See "Normal vs. Poisson approximation of the Binomial" in Lesson 17.
+
+***Answer:***
+
+#### Part b
+
+Find $P(X \leq 70)$ exactly, and with the approximation you chose in Part a. Are they close?
+
+-   *Hint:* Use `pbinom()` for the exact answer, and `pnorm()` with the continuity correction for the Normal approximation: $P(X \leq k) \approx P(\text{Normal} \leq k + 0.5)$ (Lesson 17, Example 3, Part 3).
+
+***Answer:***
+
+```{r}
+#| label: "q3b-approx"
+
+# Your code here
+
+```
+
+#### Part c
+
+Suppose that 0.2% of patients (2 in 1,000) who take a new antibiotic have a serious allergic reaction. A hospital gives the antibiotic to 1,500 patients, and $Y$ is the number who have a serious allergic reaction. Check the rules of thumb: which approximation should we use? Find $P(Y \geq 6)$ exactly, and with the approximation you chose.
+
+-   *Hint:* See "When would I use each approximation?" in Lesson 17. $P(Y \geq 6) = 1 - P(Y \leq 5)$, or use `lower.tail = FALSE` at 5.
+
+***Answer:***
+
+```{r}
+#| label: "q3c-approx"
+
+# Your code here
+
+```
+
+#### Part d
+
+Suppose that the number of patients who arrive at a small ER overnight is $W \sim \text{Poisson}(25)$. Can we use the Normal approximation for $W$? Find $P(W \geq 30)$ exactly, and with the Normal approximation (with the continuity correction).
+
+-   *Hint:* For a Poisson, the mean and the variance are both $\lambda$ (Lesson 17, Example 3, Part 6). With the continuity correction, $P(W \geq k) \approx P(\text{Normal} \geq k - 0.5)$.
+
+***Answer:***
+
+```{r}
+#| label: "q3d-approx"
+
+# Your code here
+
+```
+
+### 4. Two estimators of a mean wait
+
+Suppose that wait times at an urgent care clinic are i.i.d. exponential RVs with an unknown mean of $\theta$ minutes, so each $X_i \sim \text{Exp}(\lambda = 1/\theta)$. We observe a random sample of $n$ wait times, $X_1, \ldots, X_n$. Here are two ways to estimate $\theta$:
+
+-   $\widehat{\theta}_1 = \overline{X}$, the average wait
+-   $\widehat{\theta}_2 = n X_{\min}$, the shortest wait, times $n$
+
+#### Part a
+
+Find $\mathbb{E}[\widehat{\theta}_1]$ and $Var(\widehat{\theta}_1)$ in terms of $\theta$ and $n$. Is $\widehat{\theta}_1$ unbiased?
+
+-   *Hint:* What are $\mathbb{E}[X_i]$ and $Var(X_i)$ for an exponential with mean $\theta$? Then use "Mean and variance of the sample mean" in Lesson 18.
+
+***Answer:***
+
+#### Part b
+
+Show that $P(X_{\min} > x) = e^{-nx/\theta}$ for $x > 0$. What named distribution does $X_{\min}$ have? Give its parameter.
+
+-   *Hint:* The shortest wait is greater than $x$ only if *every* wait is greater than $x$. Then use independence, like "Not every statistic is a sum: the sample maximum" in Lesson 18. For an exponential, $P(X_i > x) = e^{-x/\theta}$.
+
+***Answer:***
+
+#### Part c
+
+Use Part b to find $\mathbb{E}[\widehat{\theta}_2]$ and $Var(\widehat{\theta}_2)$ in terms of $\theta$ and $n$. Is $\widehat{\theta}_2$ unbiased?
+
+-   *Hint:* $\widehat{\theta}_2 = n X_{\min}$ is a linear function of $X_{\min}$, so use $\mathbb{E}[aX + b]$ and $Var(aX + b)$ (Tool 1 in Lesson 18).
+
+***Answer:***
+
+#### Part d
+
+For $n = 5$ wait times and $\theta = 15$ minutes, find $Var(\widehat{\theta}_1)$ and $Var(\widehat{\theta}_2)$. Which estimator would you choose? Why?
+
+-   *Hint:* See "How do we pick a good estimator?" in Lesson 18.
+
+***Answer:***
+
+#### Part e
+
+Simulate 10,000 samples of $n = 5$ wait times with $\theta = 15$ to check your answers to Parts a, c, and d.
+
+**Step 1: Set up.** This chunk is done for you. Run it before the others.
+
+```{r}
+#| label: "q4e-setup"
+
+set.seed(2626)    # so you get the same "random" waits each time
+reps <- 10000     # number of simulated samples
+theta <- 15       # mean wait (minutes)
+n_waits <- 5      # waits in each sample
+```
+
+**Step 2: Simulate.** Simulate the 5 wait times in each sample.
+
+-   *Hint:* Follow "Checking with a simulation" in Lesson 18. Start with `tibble(sample = rep(1:reps, each = n_waits))`, which repeats each sample number 5 times. Then use `mutate()` to make a column `x` with `rexp(n(), rate = 1/theta)`.
+
+***Answer:***
+
+```{r}
+#| label: "q4e-simulate"
+
+# Your code here
+
+```
+
+**Step 3: Find both estimates for each sample.**
+
+-   *Hint:* Use `group_by(sample)` and `summarise()` with `theta_hat_1 = mean(x)` and `theta_hat_2 = n_waits * min(x)`.
+
+***Answer:***
+
+```{r}
+#| label: "q4e-estimates"
+
+# Your code here
+
+```
+
+**Step 4: Summarize.** Find the mean and variance of each estimator across your 10,000 samples.
+
+-   *Hint:* Use `summarise()` with `mean()` and `var()` for each of `theta_hat_1` and `theta_hat_2`, like Lesson 18.
+
+***Answer:***
+
+```{r}
+#| label: "q4e-summarize"
+
+# Your code here
+
+```
+
+**Step 5: Plot.** Make a histogram of each estimator, with a vertical line at $\theta = 15$.
+
+-   *Hint:* You can make two histograms with `ggplot(..., aes(x = theta_hat_1)) + geom_histogram()` (then the same for `theta_hat_2`), and add `geom_vline(xintercept = 15)`. Or put both on one plot with `pivot_longer()`, like the plot code in "Checking with a simulation" in Lesson 18.
+
+***Answer:***
+
+```{r}
+#| label: "q4e-plot"
+
+# Your code here
+
+```
+
+Are your simulated means and variances close to your answers in Parts a, c, and d? (They do not need to match exactly!) Do your histograms agree with your choice in Part d?
+
+***Answer:***
+
+### 5. Blood pressure (revisited)
+
+In Homework 5, systolic blood pressure (SBP, in mmHg) among adults in a community was $X \sim \text{Normal}(120, 15^2)$. Now a researcher takes a random sample of $n = 16$ adults from this community, with average SBP $\overline{X}$.
+
+#### Part a
+
+What is the distribution of $\overline{X}$? Is it exact or approximate? Why?
+
+-   *Hint:* See "Two results we'll use over and over" in Lesson 18.
+
+***Answer:***
+
+#### Part b
+
+Find $P(\overline{X} > 125)$.
+
+***Answer:***
+
+```{r}
+#| label: "q5b-pnorm"
+
+# Your code here
+
+```
+
+#### Part c
+
+Suppose that in a second community, SBP is $\text{Normal}(125, 20^2)$. The researcher also takes a random sample of 25 adults from the second community, independent of the first sample. Let $\overline{Y}$ be their average SBP, and let $D = \overline{Y} - \overline{X}$. What is the distribution of $D$? Find $P(D < 0)$: the probability that the sample from the second community has the *lower* average, even though its population mean is higher.
+
+-   *Hint:* First find the distribution of $\overline{Y}$. Then use "Difference" in "Two results we'll use over and over" in Lesson 18: the variances add!
+
+***Answer:***
+
+```{r}
+#| label: "q5c-pnorm"
+
+# Your code here
+
+```
+
+#### Part d
+
+Simulate 10,000 samples of 16 adults from the first community to check your answer to Part b, and to see why the sample variance $S^2$ divides by $n - 1$.
+
+**Step 1: Set up.** This chunk is done for you. Run it before the others.
+
+```{r}
+#| label: "q5d-setup"
+
+set.seed(5858)    # so you get the same "random" adults each time
+reps <- 10000     # number of simulated samples
+n_adults <- 16    # adults in each sample
+```
+
+**Step 2: Simulate.** Simulate the SBP of each adult in each sample.
+
+-   *Hint:* Start with `tibble(sample = rep(1:reps, each = n_adults))`, then use `mutate()` to make a column `x` with `rnorm(n(), mean = 120, sd = 15)`, like "The sample variance and the chi-squared distribution" in Lesson 18.
+
+***Answer:***
+
+```{r}
+#| label: "q5d-simulate"
+
+# Your code here
+
+```
+
+**Step 3: Find the statistics for each sample.** For each sample, find $\overline{X}$, the sample variance $S^2$, and a version of the sample variance that divides by $n$ instead of $n - 1$.
+
+-   *Hint:* Use `group_by(sample)` and `summarise()` with `xbar = mean(x)`, `s2 = var(x)`, and `s2_n = sum((x - mean(x))^2) / n_adults`. R's `var()` divides by $n - 1$.
+
+***Answer:***
+
+```{r}
+#| label: "q5d-statistics"
+
+# Your code here
+
+```
+
+**Step 4: Summarize.** Approximate $P(\overline{X} > 125)$, and find the mean of `s2` and the mean of `s2_n`.
+
+***Answer:***
+
+```{r}
+#| label: "q5d-summarize"
+
+# Your code here
+
+```
+
+**Step 5: Plot.** Make a new column `chi_stat` $= \dfrac{(n-1)S^2}{\sigma^2}$, then make a histogram (scaled like a pdf) of `chi_stat` and add the $\chi^2_{(15)}$ pdf as a red line.
+
+-   *Hint:* Use `mutate(chi_stat = (n_adults - 1) * s2 / 15^2)`. For the red line, use `geom_function(fun = function(x) dchisq(x, df = 15), color = "red")`, like the plot in "The sample variance and the chi-squared distribution" in Lesson 18.
+
+***Answer:***
+
+```{r}
+#| label: "q5d-plot"
+
+# Your code here
+
+```
+
+#### Part e
+
+Is your simulated $P(\overline{X} > 125)$ close to your answer in Part b? The population variance is $\sigma^2 = 15^2 = 225$. Which is closer to 225 on average: `s2` (dividing by $n - 1$) or `s2_n` (dividing by $n$)? What does this tell you about why we divide by $n - 1$? Does the red line fit the histogram in Step 5?
+
+-   *Hint:* See "The sample variance is unbiased for $\sigma^2$" in Lesson 18. Dividing by $n$ instead gives an expected value of $\frac{n-1}{n}\sigma^2$.
+
+***Answer:***
+
+## Extra problems
+
+**You do NOT need to complete the extra problems!** They use the calculus behind Lesson 18 and one more check of the CLT.
+
+### 1. Likelihood for Poisson counts
+
+Suppose the numbers of new flu cases at a clinic on 5 days are 3, 5, 2, 4, and 6, and the counts are i.i.d. $\text{Poisson}(\lambda)$.
+
+#### Part a
+
+Write the likelihood $L(\lambda)$ and the log-likelihood $\ln L(\lambda)$.
+
+-   *Hint:* See "The likelihood for our wait times" in Lesson 18, with the Poisson pmf in place of the exponential pdf.
+
+#### Part b
+
+Find the maximum likelihood estimate $\widehat{\lambda}$. How does it relate to the sample mean?
+
+#### Part c
+
+Plot $L(\lambda)$ for $\lambda$ from 0.5 to 10, with a dashed line at $\widehat{\lambda}$, like the plot in "Maximizing the likelihood" in Lesson 18.
+
+### 2. Variance of the sample maximum
+
+Let $X_1, \ldots, X_n \overset{iid}{\sim} \text{Uniform}(0, \theta)$, and recall from Lesson 18 that $f_{X_{\max}}(x) = \dfrac{n x^{n-1}}{\theta^n}$ for $0 \leq x \leq \theta$.
+
+#### Part a
+
+Find $\mathbb{E}[X_{\max}^2]$, then $Var(X_{\max})$.
+
+#### Part b
+
+Use Part a to show that $\widehat{\theta}_2 = \frac{n+1}{n} X_{\max}$ has $Var(\widehat{\theta}_2) = \dfrac{\theta^2}{n(n+2)}$, the result used in "How do we pick a good estimator?" in Lesson 18.
+
+### 3. The CLT vs. the exact Gamma
+
+Back to the bus from Lesson 17: each morning's wait is $X_i \sim \text{Exp}(1/10)$ minutes, and the waits on different mornings are independent. Let $\overline{X}$ be your average wait over 30 mornings.
+
+#### Part a
+
+Use the CLT to find $P(\overline{X} < 8)$.
+
+#### Part b
+
+The total wait $\sum_{i=1}^{30} X_i$ is exactly $\text{Gamma}(30, 1/10)$ (Lesson 13). Use `pgamma()` to find $P(\overline{X} < 8)$ exactly. How close is the CLT answer?
+
+-   *Hint:* $\overline{X} < 8$ is the same as $\sum_{i=1}^{30} X_i < 240$.

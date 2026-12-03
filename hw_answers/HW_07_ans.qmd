@@ -2,22 +2,351 @@
 title: "Homework 7 (Optional) Answers"
 subtitle: "BSTA 550"
 date-modified: "today"
-format: 
-  html: 
-    link-external-newwindow: true
+format:
+  html:
     toc: true
-  pdf: default 
-editor_options: 
+    embed-resources: true
+    link-external-newwindow: true
+editor_options:
   chunk_output_type: console
 ---
 
+```{=html}
+<style>
+div.answer { background-color: #f8eded; border-left: 4px solid #8B0000; border-radius: 5px; padding: 1em 1.25em; margin-bottom: 1em; }
+</style>
+```
+
+Below are some select answers from the homework.
+
+```{r}
+#| label: "setup"
+#| include: false
+
+knitr::opts_chunk$set(echo = FALSE, message = FALSE)
+library(tidyverse)
+```
+
 ## Questions
 
-### Extra problems
+### 1. Hospital length of stay
 
-4. \(a\) Poisson$(\sum_{i=1}^n \lambda_i)$     (b)
-Poisson$(3\lambda)$      (c) $M_{3X}(t)=e{\lambda(e^{3t}-1)}$
-This is not an mgf of a common probability distribution.
-(d) In (b) we are adding independent r.v.'s $X_i$, while
-in (c) we are adding dependent r.v.'s ($3X=X+X+X$; $X$ is
-dependent with itself).
+Length of stay has mean $\mu = 4.5$ days and SD $\sigma = 3$ days, and $\overline{X}$ is the average for 36 patients.
+
+#### Part a
+
+Find $\mathbb{E}[\overline{X}]$, $Var(\overline{X})$, and $SD(\overline{X})$. Then use the CLT to give the approximate distribution of $\overline{X}$.
+
+::: answer
+$\mathbb{E}[\overline{X}] = 4.5$ days, $Var(\overline{X}) = 0.25$, and $SD(\overline{X}) = 0.5$ days, so $\overline{X} \approx \text{Normal}(4.5, 0.25)$
+:::
+
+#### Part b
+
+Find $P(\overline{X} > 5)$.
+
+::: answer
+Not given
+:::
+
+#### Part c
+
+Find $P(|\overline{X} - 4.5| > 1)$.
+
+::: answer
+$P(|\overline{X} - 4.5| > 1) \approx$ `r round(2 * pnorm(3.5, mean = 4.5, sd = 0.5), 4)`
+:::
+
+#### Part d
+
+Can you find the probability that a *single* patient's stay is more than 5 days? Why or why not?
+
+::: answer
+Not given
+:::
+
+#### Part e
+
+How many patients would the researcher need so that $SD(\overline{X}) = 0.25$ days?
+
+::: answer
+$n = 144$ patients
+:::
+
+### 2. Asthma ER visits (revisited)
+
+$X$ has $\mathbb{E}[X] = 0.75$ and $Var(X) = 0.7875$, and $\overline{X}$ is the average for $n = 50$ adults.
+
+#### Part a
+
+Find $\mathbb{E}[\overline{X}]$, $Var(\overline{X})$, and $SD(\overline{X})$. Then use the CLT to give the approximate distribution of $\overline{X}$.
+
+::: answer
+$\mathbb{E}[\overline{X}] = 0.75$ visits, $Var(\overline{X}) = 0.01575$, and $SD(\overline{X}) \approx 0.1255$ visits, so $\overline{X} \approx \text{Normal}(0.75, 0.01575)$
+:::
+
+#### Part b
+
+Use the CLT to find $P(\overline{X} > 0.95)$.
+
+::: answer
+Not given
+:::
+
+#### Part c
+
+Simulate 10,000 samples of 50 adults to check your answers to Parts a and b.
+
+::: answer
+```{r}
+#| label: "q2c-simulate"
+#| fig-width: 7
+#| fig-height: 4
+
+set.seed(1717)
+reps <- 10000
+n_adults <- 50
+visit_probs <- c(0.50, 0.30, 0.15, 0.05)
+
+xbar_sims <- expand_grid(sim = 1:reps, adult = 1:n_adults) |>
+  mutate(visits = sample(0:3, size = n(), replace = TRUE,
+                         prob = visit_probs)) |>
+  group_by(sim) |>
+  summarise(xbar = mean(visits))
+
+sd_xbar <- sqrt(0.7875 / n_adults)
+
+ggplot(xbar_sims, aes(x = xbar)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 0.06, boundary = 0.01,
+                 color = "black", fill = "lightblue") +
+  geom_function(fun = function(x) dnorm(x, mean = 0.75, sd = sd_xbar),
+                color = "red", linewidth = 1.2) +
+  labs(title = "Simulated average ER visits for 50 adults (bars)\nand the CLT Normal pdf (red)",
+       x = "Average ER visits", y = "Density") +
+  theme_minimal(base_size = 12)
+```
+
+-   Mean of simulated $\overline{X}$ $\approx$ `r round(mean(xbar_sims$xbar), 4)`
+-   SD of simulated $\overline{X}$ $\approx$ `r round(sd(xbar_sims$xbar), 4)`
+-   The simulated $P(\overline{X} > 0.95)$ should be close to your answer in Part b.
+
+Answers will vary slightly, but should be close to your answers in Parts a and b. The red curve fits the histogram well.
+:::
+
+#### Part d
+
+Repeat the simulation with $n = 2$ adults, and compare the CLT and simulated $P(\overline{X} > 0.95)$. Does the CLT work well here?
+
+::: answer
+Not given
+:::
+
+#### Part e
+
+Use the CLT to find $P(|\overline{X}_n - 0.75| > 0.1)$ for $n$ = 50, 200, and 800. What happens as $n$ grows?
+
+::: answer
+```{r}
+#| label: "q2e-lln"
+
+n_sample <- c(50, 200, 800)
+lln_probs <- 2 * pnorm(0.65, mean = 0.75, sd = sqrt(0.7875 / n_sample))
+```
+
+| $n$ | 50 | 200 | 800 |
+|:---:|:---:|:---:|:---:|
+| $P(\lvert\overline{X}_n - 0.75\rvert > 0.1)$ | `r round(lln_probs[1], 4)` | `r round(lln_probs[2], 4)` | `r round(lln_probs[3], 4)` |
+
+The probability shrinks toward 0 as $n$ grows, so $\overline{X}_n \xrightarrow{P} 0.75$, like the LLN says.
+:::
+
+### 3. Normal vs. Poisson approximations
+
+#### Part a
+
+40% of clinic adults have hypertension, and $X$ is the number of 200 sampled adults with hypertension. Give the distribution of $X$, $\mathbb{E}[X]$, and $SD(X)$. Which approximation should we use?
+
+::: answer
+$X \sim \text{Binom}(n = 200, p = 0.4)$, with $\mathbb{E}[X] = 80$ adults and $SD(X) = \sqrt{48} \approx 6.928$ adults. Use the Normal approximation ($np = 80 \geq 10$ and $n(1-p) = 120 \geq 10$, but $np(1-p) = 48 > 10$, so not the Poisson).
+:::
+
+#### Part b
+
+Find $P(X \leq 70)$ exactly, and with the approximation you chose.
+
+::: answer
+Not given
+:::
+
+#### Part c
+
+0.2% of patients have a serious allergic reaction, and $Y$ is the number of 1,500 patients with a reaction. Which approximation should we use? Find $P(Y \geq 6)$ exactly and with that approximation.
+
+::: answer
+Use the Poisson approximation, $\text{Poisson}(\lambda = 3)$ ($np = 3 < 10$, and $\frac{1}{10} \leq np(1-p) = 2.994 \leq 10$).
+
+-   Exact: $P(Y \geq 6) \approx$ `r round(pbinom(5, size = 1500, prob = 0.002, lower.tail = FALSE), 4)`
+-   Poisson approximation: $P(Y \geq 6) \approx$ `r round(ppois(5, lambda = 3, lower.tail = FALSE), 4)`
+:::
+
+#### Part d
+
+$W \sim \text{Poisson}(25)$ overnight ER arrivals. Find $P(W \geq 30)$ exactly and with the Normal approximation.
+
+::: answer
+Not given
+:::
+
+### 4. Two estimators of a mean wait
+
+Wait times are i.i.d. $\text{Exp}(\lambda = 1/\theta)$, with $\widehat{\theta}_1 = \overline{X}$ and $\widehat{\theta}_2 = n X_{\min}$.
+
+#### Part a
+
+Find $\mathbb{E}[\widehat{\theta}_1]$ and $Var(\widehat{\theta}_1)$. Is $\widehat{\theta}_1$ unbiased?
+
+::: answer
+$\mathbb{E}[\widehat{\theta}_1] = \theta$ and $Var(\widehat{\theta}_1) = \dfrac{\theta^2}{n}$, so $\widehat{\theta}_1$ is unbiased.
+:::
+
+#### Part b
+
+Show that $P(X_{\min} > x) = e^{-nx/\theta}$. What named distribution does $X_{\min}$ have?
+
+::: answer
+Not given
+:::
+
+#### Part c
+
+Find $\mathbb{E}[\widehat{\theta}_2]$ and $Var(\widehat{\theta}_2)$. Is $\widehat{\theta}_2$ unbiased?
+
+::: answer
+$\mathbb{E}[\widehat{\theta}_2] = \theta$ and $Var(\widehat{\theta}_2) = \theta^2$, so $\widehat{\theta}_2$ is unbiased.
+:::
+
+#### Part d
+
+For $n = 5$ and $\theta = 15$, find both variances. Which estimator would you choose?
+
+::: answer
+Not given
+:::
+
+#### Part e
+
+Simulate 10,000 samples of $n = 5$ wait times with $\theta = 15$.
+
+::: answer
+```{r}
+#| label: "q4e-simulate"
+#| fig-width: 7
+#| fig-height: 4
+
+set.seed(2626)
+reps <- 10000
+theta <- 15
+n_waits <- 5
+
+est_sims <- tibble(sample = rep(1:reps, each = n_waits)) |>
+  mutate(x = rexp(n(), rate = 1/theta)) |>
+  group_by(sample) |>
+  summarise(theta_hat_1 = mean(x),
+            theta_hat_2 = n_waits * min(x))
+
+est_sims |>
+  pivot_longer(c(theta_hat_1, theta_hat_2),
+               names_to = "estimator", values_to = "estimate") |>
+  ggplot(aes(x = estimate)) +
+  geom_histogram(binwidth = 3, boundary = 0,
+                 color = "black", fill = "lightblue") +
+  geom_vline(xintercept = theta, color = "red", linewidth = 1) +
+  facet_wrap(~ estimator, ncol = 1) +
+  coord_cartesian(xlim = c(0, 90)) +
+  labs(title = "Simulated estimates of theta (red line at theta = 15)",
+       x = "Estimate of theta", y = "Number of samples") +
+  theme_minimal(base_size = 12)
+```
+
+-   Mean of $\widehat{\theta}_1 \approx$ `r round(mean(est_sims$theta_hat_1), 2)` and mean of $\widehat{\theta}_2 \approx$ `r round(mean(est_sims$theta_hat_2), 2)`, both close to $\theta = 15$
+-   The simulated variances should be close to your answers in Part d.
+
+Answers will vary slightly, but should be close to your answers in Parts a, c, and d.
+:::
+
+### 5. Blood pressure (revisited)
+
+SBP is $X \sim \text{Normal}(120, 15^2)$, and $\overline{X}$ is the average for $n = 16$ adults.
+
+#### Part a
+
+What is the distribution of $\overline{X}$? Is it exact or approximate? Why?
+
+::: answer
+$\overline{X} \sim \text{Normal}(120, 14.0625)$ exactly ($SD(\overline{X}) = 3.75$ mmHg), because the population is Normal.
+:::
+
+#### Part b
+
+Find $P(\overline{X} > 125)$.
+
+::: answer
+Not given
+:::
+
+#### Part c
+
+A second community has SBP $\text{Normal}(125, 20^2)$, with a sample of 25 adults. Find the distribution of $D = \overline{Y} - \overline{X}$ and $P(D < 0)$.
+
+::: answer
+$D \sim \text{Normal}(5, 30.0625)$ and $P(D < 0) \approx$ `r round(pnorm(0, mean = 5, sd = sqrt(30.0625)), 4)`
+:::
+
+#### Part d
+
+Simulate 10,000 samples of 16 adults from the first community.
+
+::: answer
+```{r}
+#| label: "q5d-simulate"
+#| fig-width: 7
+#| fig-height: 4
+
+set.seed(5858)
+reps <- 10000
+n_adults <- 16
+
+bp_stats <- tibble(sample = rep(1:reps, each = n_adults)) |>
+  mutate(x = rnorm(n(), mean = 120, sd = 15)) |>
+  group_by(sample) |>
+  summarise(xbar = mean(x),
+            s2 = var(x),
+            s2_n = sum((x - mean(x))^2) / n_adults) |>
+  mutate(chi_stat = (n_adults - 1) * s2 / 15^2)
+
+ggplot(bp_stats, aes(x = chi_stat)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 1, boundary = 0,
+                 color = "black", fill = "lightblue") +
+  geom_function(fun = function(x) dchisq(x, df = 15),
+                color = "red", linewidth = 1.2) +
+  labs(title = "Simulated (n - 1)S^2 / sigma^2 (bars)\nand the chi-squared(15) pdf (red)",
+       x = "chi_stat", y = "Density") +
+  theme_minimal(base_size = 12)
+```
+
+-   Mean of `s2` $\approx$ `r round(mean(bp_stats$s2), 1)`
+-   Mean of `s2_n` $\approx$ `r round(mean(bp_stats$s2_n), 1)`
+-   The simulated $P(\overline{X} > 125)$ should be close to your answer in Part b.
+
+Answers will vary slightly.
+:::
+
+#### Part e
+
+Compare the simulated answers with your exact answers. Why do we divide by $n - 1$?
+
+::: answer
+Not given
+:::
